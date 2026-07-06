@@ -549,6 +549,13 @@
     </div>
   </div>
 
+  <div class="card blue-bg" style="margin-top:16px;border:3px dashed #C4004F;">
+    <h3 class="card-title" style="color:#C4004F;">Shadow Role vs Host Role: The Tea ☕</h3>
+    <p style="font-size:14px;">We tried putting the role on the <strong>host</strong> (via <code>ElementInternals</code>) instead of an inner shadow element. The verdict? <strong>Too many workarounds, sis.</strong> 💀</p>
+    <p style="font-size:14px;">Exhibit A — the host-role <strong>textfield</strong>: to dodge a duplicate role, the real <code>&lt;input&gt;</code> gets <code>aria-hidden</code>… but then the host <code>role="textbox"</code> has <em>no way</em> to expose a live value to screen readers. A static <code>role="textbox"</code> only carries a value when it's <code>contenteditable</code> or a native control. Oof. 😬</p>
+    <div class="sticky pink" style="margin-top:12px;">💅 <strong>The Verdict:</strong> Keep the role in the <strong>shadow DOM</strong> for now. Revisit the host role once the platform catches up — peep the Future Looks! 🔮</div>
+  </div>
+
   <div class="squiggle-divider" aria-hidden="true">~ ✦ ~ ✦ ~ ✦ ~</div>
 
   <!-- IDREF STRATEGY -->
@@ -778,7 +785,8 @@
       <span style="font-family:'Patrick Hand',cursive;font-size:15px;line-height:2.2;">
         1️⃣ <strong>Now:</strong> Use controllers as interim patterns — solid and production-ready!<br>
         2️⃣ <strong>When referenceTarget ships:</strong> Consumers switch to standard <code>aria-labelledby</code>. No component changes needed!<br>
-        3️⃣ <strong>When HTMLSubmitButtonBehavior ships:</strong> Replace <code>ButtonAssociationController</code> with <code>attachInternals({ behaviors: [new HTMLSubmitButtonBehavior()] })</code> and remove manual click handlers. One surgery!
+        3️⃣ <strong>When HTMLSubmitButtonBehavior ships:</strong> Replace <code>ButtonAssociationController</code> with <code>attachInternals({ behaviors: [new HTMLSubmitButtonBehavior()] })</code> and remove manual click handlers. One surgery!<br>
+        4️⃣ <strong>When it's FULLY supported:</strong> With real host-level semantics landing natively, it may finally be worth moving the role from the shadow DOM to the <strong>host</strong> — no shims, no workarounds. The host role's moment! 💃
       </span>
     </div>
   </div>
@@ -834,7 +842,7 @@
   </div>
 
   <div class="card green-bg">
-    <h3 class="card-title">6 Live Demos — Pick Your Adventure!</h3>
+    <h3 class="card-title">8 Live Demos — Pick Your Adventure!</h3>
     <p style="font-size:14px;margin-bottom:16px;">Each demo explores a different approach to the architecture. No frameworks required!</p>
     <div class="two-col">
       <div class="demo-card">
@@ -866,6 +874,16 @@
         <div class="demo-num" style="color:#7B00FF;">06</div>
         <div class="demo-title">Platform-Provided Behaviors</div>
         <p style="font-size:13px;"><code>HTMLSubmitButtonBehavior</code> shim with dialog and popover command invocation. This is what the future looks like — and it's gorgeous! 🚀</p>
+      </div>
+      <div class="demo-card" style="background:#FFE8EC;">
+        <div class="demo-num" style="color:#C4004F;">07</div>
+        <div class="demo-title">Host Role — Shadow Label</div>
+        <p style="font-size:13px;">The experiment! Role on the <strong>host</strong> via <code>ElementInternals</code>, with label/help slotted into shadow spans. Shows the wiring — and the textfield value gotcha. 😬</p>
+      </div>
+      <div class="demo-card" style="background:#FFEFE0;">
+        <div class="demo-num" style="color:#7A3300;">08</div>
+        <div class="demo-title">Host Role — Light Label</div>
+        <p style="font-size:13px;">Same host-role components, but labelled by page-level elements via <code>host.ariaLabelledByElements</code>. Same premise, different label home!</p>
       </div>
     </div>
   </div>
