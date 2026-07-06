@@ -2,7 +2,7 @@
 
 Working demos and reference code for building accessible form fields — textfields, checkboxes, comboboxes, progress bars — as custom HTML elements. Each component uses a **shadow DOM**, which creates a boundary between the component's internals and the rest of the page. This repo covers how to make those fields accessible, connect them to forms, and wire up labels across that boundary.
 
-**[Open in StackBlitz](https://stackblitz.com/github/nikkimk/web-component-form-strategy-demos)** · **[All demos](https://nikkimk.github.io/web-component-form-strategy-demos/)**
+**[TL;DR version](https://nikkimk.github.io/web-component-form-strategy-demos/zine.html)** · **[Open in StackBlitz](https://stackblitz.com/github/nikkimk/web-component-form-strategy-demos)** · **[All demos](https://nikkimk.github.io/web-component-form-strategy-demos/)**
 
 ---
 
