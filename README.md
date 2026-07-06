@@ -106,6 +106,10 @@ this.attachShadow({ mode: 'open', delegatesFocus: true });
 
 **The counter-exploration.** The [host-role demos](./demo-shadow-label.html) put the role on the host anyway (via `ElementInternals`) to show the wiring it requires: because a host `aria-labelledby` IDREF can't reach into the host's own shadow root, shadow-resident label/help spans are wired with `internals.ariaLabelledByElements` (with a mirrored `internals.ariaLabel` fallback), while page-level labels use `host.ariaLabelledByElements`. See [`SplitSurfaceAriaController`](./docs/controllers/split-surface-aria-controller.md).
 
+**Conclusion — for now, keep the role in the shadow DOM.** Building out the host-role demos surfaced enough workarounds that the host role isn't worth it today. The clearest example is the [host-role textfield](./textfield-host-refs.js): to avoid a duplicate role, the native `<input>` is `aria-hidden`, but then the host `role="textbox"` has no way to expose a live value to assistive technology — a static `role="textbox"` only carries a value when it is itself `contenteditable` or a native control, and mirroring text into a hidden node does not create one. Each host-role control needs its own similar compromise (ElementInternals ARIA wiring, cross-root element references, focus delegation). None of these are needed when the role lives on an inner shadow DOM element.
+
+That calculus should change as the platform catches up. Once [`HTMLSubmitButtonBehavior`](#platform-provided-behaviors-htmlsubmitbuttonbehavior) and the related Platform-Provided Behaviors ship and are fully supported, custom elements will be able to claim real host-level semantics (role, focus, value, form behavior) natively rather than through shims — and at that point it may well be worth switching from the shadow DOM role to a host role.
+
 ---
 
 ## Labelling strategy
