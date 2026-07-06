@@ -9,7 +9,7 @@ Reusable controllers for wiring label and help text across Shadow DOM and Light 
 
 ## Demo pages
 
-Each page shows textfield, checkbox, progress bar, and combobox for one label scenario:
+Each page shows textfield, checkbox, progress bar, and combobox for one label scenario (the shadow-label page also includes a button):
 
 | Scenario | Demo |
 | -------- | ---- |

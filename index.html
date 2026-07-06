@@ -12,9 +12,10 @@
             <p class="lead">
                 Interactive PoCs exploring how label and description connect across Shadow DOM
                 boundaries for <strong>textfield</strong>, <strong>checkbox</strong>,
-                <strong>progress bar</strong>, and <strong>combobox</strong> components.
-                In all demos the ARIA role lives on an inner shadow DOM element, not the
-                custom element host.
+                <strong>progress bar</strong>, <strong>combobox</strong>, and
+                <strong>button</strong> components. Most demos keep the ARIA role on an inner
+                shadow DOM element; the <a href="#host-role-heading">host-role demos</a> put the
+                role on the custom element host via <code>ElementInternals</code> instead.
             </p>
 
             <p>
@@ -38,6 +39,28 @@
                 </p>
                 <ul class="nav-list">
                     <li><a href="./demo-shadow-role.html">Shadow role &#8212; shadow DOM label and description</a></li>
+                </ul>
+            </section>
+
+            <section class="demo-section" aria-labelledby="host-role-heading">
+                <h2 id="host-role-heading">Host role via <code>ElementInternals</code></h2>
+                <p>
+                    The ARIA role lives on the <strong>custom element host</strong> (set through
+                    <code>ElementInternals</code>), yet the label and description it references
+                    live inside the host's <strong>own shadow DOM</strong> &#8212; component-owned
+                    <code>&lt;span&gt;</code> elements each wrapping a
+                    <code>&lt;slot name="label"&gt;</code> /
+                    <code>&lt;slot name="help-text"&gt;</code> for the slotted text. A same-tree
+                    <code>aria-labelledby</code> IDREF on the host can't reach into its shadow root,
+                    so wiring uses <code>internals.ariaLabelledByElements</code> /
+                    <code>ariaDescribedByElements</code> (with mirrored
+                    <code>internals.ariaLabel</code> as a fallback). The light-label variant points
+                    the host at page-level elements via <code>host.ariaLabelledByElements</code>.
+                    See <a href="./docs/controllers/README.md">the ARIA ref controllers</a>.
+                </p>
+                <ul class="nav-list">
+                    <li><a href="./demo-shadow-label.html">Host role &#8212; shadow DOM label &amp; help (slotted)</a></li>
+                    <li><a href="./demo-light-label.html">Host role &#8212; light DOM label &amp; help (page-level)</a></li>
                 </ul>
             </section>
 
