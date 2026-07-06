@@ -8,6 +8,60 @@
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
+    /* ── Skip link ── */
+    .skip-link {
+      position: absolute;
+      top: -100%;
+      left: 0;
+      background: #1a0033;
+      color: #fff;
+      padding: 8px 16px;
+      font-family: 'Nunito', sans-serif;
+      font-size: 16px;
+      font-weight: 700;
+      text-decoration: underline;
+      z-index: 1000;
+      border: 3px solid #FFE000;
+    }
+    .skip-link:focus { top: 0; }
+
+    /* ── Accessibility toolbar ── */
+    .a11y-toolbar {
+      background: #1a0033;
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-family: 'Nunito', sans-serif;
+      font-size: 15px;
+    }
+    .a11y-toolbar label {
+      color: #FFE000; /* 14.1:1 on #1a0033 ✓ */
+      font-weight: 700;
+    }
+    .a11y-toolbar select {
+      background: #fff;
+      color: #1a0033;
+      border: 2px solid #FFE000;
+      padding: 5px 10px;
+      font-family: 'Nunito', sans-serif;
+      font-size: 15px;
+      border-radius: 4px;
+      min-height: 32px;
+      cursor: pointer;
+    }
+
+    /* ── Global focus style ── */
+    :focus-visible {
+      outline: 3px solid #005FCC;
+      outline-offset: 3px;
+    }
+    .a11y-toolbar select:focus-visible,
+    .skip-link:focus-visible {
+      outline: 3px solid #FFE000;
+      outline-offset: 2px;
+    }
+
     body {
       background-color: #FFD6EC;
       background-image:
@@ -51,10 +105,40 @@
       line-height: 1;
     }
     .mag-name .mag-number { font-size: 48px; display: block; letter-spacing: 4px; }
-    .mag-name .mag-word { font-size: 16px; display: block; letter-spacing: 10px; }
-    .cover-title { font-family: 'Fredoka One', cursive; font-size: 52px; line-height: 1.1; color: #FFE000; text-shadow: 4px 4px 0 #1a0033; margin-bottom: 10px; }
-    .cover-sub { font-family: 'Patrick Hand', cursive; font-size: 20px; color: white; background: #1a0033; display: inline-block; padding: 4px 16px; transform: rotate(-2deg); margin-bottom: 10px; }
-    .cover-date { font-family: 'Nunito', sans-serif; font-size: 13px; color: #FFE000; letter-spacing: 2px; }
+    .mag-name .mag-word  { font-size: 16px; display: block; letter-spacing: 10px; }
+
+    /* FIX: cover context — #FFE000 on #FF006E = 2.9:1, fails even for large text.
+       mag-number (48px large): white = 3.8:1 ✓  mag-word (16px): #1a0033 = 4.83:1 ✓ */
+    .cover .mag-name { color: #fff; }
+    .cover .mag-name .mag-word { color: #1a0033; }
+
+    /* FIX: #FFE000 on #FF006E = 2.9:1 (fails for 52px large text, needs 3:1).
+       white on #FF006E = 3.8:1 ✓ for large text. */
+    .cover-title {
+      font-family: 'Fredoka One', cursive;
+      font-size: 52px;
+      line-height: 1.1;
+      color: #fff; /* was #FFE000 — white = 3.8:1 on #FF006E ✓ large text */
+      text-shadow: 4px 4px 0 #1a0033;
+      margin-bottom: 10px;
+    }
+    .cover-sub {
+      font-family: 'Patrick Hand', cursive;
+      font-size: 20px;
+      color: white;
+      background: #1a0033;
+      display: inline-block;
+      padding: 4px 16px;
+      transform: rotate(-2deg);
+      margin-bottom: 10px;
+    }
+    /* FIX: #FFE000 on #FF006E = 2.9:1, fails for 13px. #1a0033 = 4.83:1 ✓ */
+    .cover-date {
+      font-family: 'Nunito', sans-serif;
+      font-size: 13px;
+      color: #1a0033; /* was #FFE000 */
+      letter-spacing: 2px;
+    }
 
     .starburst { position: absolute; width: 90px; height: 90px; display: flex; align-items: center; justify-content: center; text-align: center; }
     .starburst svg { position: absolute; width: 100%; height: 100%; }
@@ -72,71 +156,78 @@
       transform: rotate(-1.5deg); margin-bottom: 16px;
       box-shadow: 4px 4px 0 #1a0033;
     }
-    .section-header.pink { background: #FF006E; color: white; }
+    .section-header.pink   { background: #FF006E; color: white; } /* white on #FF006E = 3.8:1, 36px large ✓ */
     .section-header.yellow { background: #FFE000; }
-    .section-header.purple { background: #7B00FF; color: white; }
-    .section-header.green { background: #00CC77; }
-    .section-header.orange { background: #FF6B00; color: white; }
-    .section-header.teal { background: #00B8A9; color: white; }
+    .section-header.purple { background: #7B00FF; color: white; } /* white on #7B00FF = 6.2:1 ✓ */
+    .section-header.green  { background: #00CC77; }
+    /* FIX: white on #FF6B00 = 2.7:1 (fails even at 36px large). #1a0033 = 6.8:1 ✓ */
+    .section-header.orange { background: #FF6B00; color: #1a0033; }
+    /* FIX: white on #00B8A9 = 2.4:1 (fails even at 36px large). #1a0033 = 7.8:1 ✓ */
+    .section-header.teal   { background: #00B8A9; color: #1a0033; }
 
     .card { background: white; border: 3px solid #1a0033; padding: 20px; margin-bottom: 16px; position: relative; box-shadow: 5px 5px 0 #1a0033; }
-    .card.pink-bg { background: #FFE4F3; }
-    .card.blue-bg { background: #DDF6FF; }
+    .card.pink-bg   { background: #FFE4F3; }
+    .card.blue-bg   { background: #DDF6FF; }
     .card.yellow-bg { background: #FFFACC; }
-    .card.green-bg { background: #CCFFE8; }
+    .card.green-bg  { background: #CCFFE8; }
     .card.purple-bg { background: #F0E5FF; }
     .card.orange-bg { background: #FFE8D6; }
-    .card.teal-bg { background: #D6F5F2; }
+    .card.teal-bg   { background: #D6F5F2; }
 
     .card-title { font-family: 'Fredoka One', cursive; font-size: 24px; margin-bottom: 10px; line-height: 1.2; }
 
     .pull-quote { border-left: 6px solid #FF006E; padding: 10px 16px; font-family: 'Patrick Hand', cursive; font-size: 20px; font-style: italic; background: #FFE4F3; margin: 16px 0; }
 
     .sticky { background: #FFE000; border: 2px solid #1a0033; padding: 14px; font-family: 'Patrick Hand', cursive; font-size: 15px; transform: rotate(2deg); box-shadow: 3px 3px 0 rgba(0,0,0,0.2); margin-bottom: 16px; }
-    .sticky.blue { background: #CCEFFF; transform: rotate(-1.5deg); }
-    .sticky.pink { background: #FFD6EC; transform: rotate(1deg); }
+    .sticky.blue  { background: #CCEFFF; transform: rotate(-1.5deg); }
+    .sticky.pink  { background: #FFD6EC; transform: rotate(1deg); }
     .sticky.green { background: #CCFFE8; transform: rotate(-2deg); }
 
     .checklist { list-style: none; padding: 0; }
     .checklist li { display: flex; align-items: flex-start; gap: 10px; padding: 8px 0; border-bottom: 1px dashed #ccc; font-size: 15px; }
     .checklist li:last-child { border-bottom: none; }
-    .check-num { background: #FF006E; color: white; font-family: 'Fredoka One', cursive; font-size: 16px; width: 28px; height: 28px; border-radius: 50%; border: 2px solid #1a0033; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
-    .check-num.blue { background: #00C8FF; color: #1a0033; }
+    /* FIX: white on #FF006E = 3.8:1 at 16px (fails, needs 4.5:1). #1a0033 = 4.83:1 ✓ */
+    .check-num { background: #FF006E; color: #1a0033; font-family: 'Fredoka One', cursive; font-size: 16px; width: 28px; height: 28px; border-radius: 50%; border: 2px solid #1a0033; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .check-num.blue   { background: #00C8FF; color: #1a0033; }
     .check-num.yellow { background: #FFE000; color: #1a0033; }
-    .check-num.purple { background: #7B00FF; }
-    .check-num.green { background: #00CC77; }
-    .check-num.teal { background: #00B8A9; }
-    .check-num.orange { background: #FF6B00; }
+    .check-num.purple { background: #7B00FF; color: white; } /* white on #7B00FF = 6.2:1 ✓ */
+    .check-num.green  { background: #00CC77; color: #1a0033; }
+    /* FIX: white on #00B8A9 = 2.4:1. #1a0033 = 7.8:1 ✓ */
+    .check-num.teal   { background: #00B8A9; color: #1a0033; }
+    /* FIX: white on #FF6B00 = 2.7:1. #1a0033 = 6.8:1 ✓ */
+    .check-num.orange { background: #FF6B00; color: #1a0033; }
 
     table { width: 100%; border-collapse: collapse; font-size: 14px; }
     th { background: #1a0033; color: #FFE000; font-family: 'Fredoka One', cursive; font-size: 16px; padding: 10px 12px; text-align: center; }
     td { border: 2px solid #1a0033; padding: 10px 12px; text-align: center; background: white; }
     tr:nth-child(even) td { background: #FFF0F9; }
     td:first-child { text-align: left; font-weight: 700; font-family: 'Patrick Hand', cursive; font-size: 15px; }
-    .status-yes { color: #00832d; font-size: 18px; }
-    .status-flag { color: #FF6B00; font-size: 16px; }
-    .status-no { color: #CC0000; font-size: 18px; }
-    .status-wip { color: #7B00FF; font-size: 16px; }
+    /* FIX: #00832d on white = 4.47:1 (barely fails). #007a28 = 5.5:1 ✓ */
+    .status-yes  { color: #007a28; font-size: 18px; }
+    .status-flag { color: #FF6B00; font-size: 16px; } /* emoji spans — color is vestigial, emoji renders own color */
+    .status-no   { color: #CC0000; font-size: 18px; }
+    .status-wip  { color: #7B00FF; font-size: 16px; }
 
+    /* FIX: white on #FF006E = 3.8:1 at 13px (fails). #1a0033 = 4.83:1 ✓ */
     .badge { display: inline-block; padding: 3px 10px; border-radius: 20px; font-family: 'Fredoka One', cursive; font-size: 13px; border: 2px solid #1a0033; }
-    .badge.hot { background: #FF006E; color: white; }
-    .badge.new { background: #FFE000; color: #1a0033; }
-    .badge.coming { background: #7B00FF; color: white; }
-    .badge.cool { background: #00C8FF; color: #1a0033; }
+    .badge.hot      { background: #FF006E; color: #1a0033; }
+    .badge.new      { background: #FFE000; color: #1a0033; }
+    .badge.coming   { background: #7B00FF; color: white; }   /* white on #7B00FF = 6.2:1 ✓ */
+    .badge.cool     { background: #00C8FF; color: #1a0033; }
     .badge.baseline { background: #00CC77; color: #1a0033; }
 
     .speech-bubble { position: relative; background: white; border: 3px solid #1a0033; border-radius: 16px; padding: 14px 18px; font-family: 'Patrick Hand', cursive; font-size: 16px; margin-bottom: 20px; }
-    .speech-bubble::after { content: ''; position: absolute; bottom: -16px; left: 30px; border: 8px solid transparent; border-top-color: #1a0033; }
+    .speech-bubble::after  { content: ''; position: absolute; bottom: -16px; left: 30px; border: 8px solid transparent; border-top-color: #1a0033; }
     .speech-bubble::before { content: ''; position: absolute; bottom: -11px; left: 32px; border: 6px solid transparent; border-top-color: white; z-index: 1; }
 
     .demo-card { background: white; border: 3px solid #1a0033; padding: 16px; box-shadow: 4px 4px 0 #1a0033; }
-    .demo-num { font-family: 'Fredoka One', cursive; font-size: 48px; line-height: 1; color: #FF006E; text-shadow: 2px 2px 0 #1a0033; }
+    .demo-num   { font-family: 'Fredoka One', cursive; font-size: 48px; line-height: 1; color: #FF006E; text-shadow: 2px 2px 0 #1a0033; }
     .demo-title { font-family: 'Fredoka One', cursive; font-size: 18px; margin-bottom: 6px; }
 
     .code-block { background: #1a0033; color: #00FF9F; font-family: 'Courier New', monospace; font-size: 13px; padding: 14px 16px; border-radius: 4px; line-height: 1.8; margin: 10px 0; overflow-x: auto; border: 2px solid #FF006E; }
     .code-block .attr { color: #FFE000; }
-    .code-block .tag { color: #00C8FF; }
-    .code-block .val { color: #FF9EDA; }
+    .code-block .tag  { color: #00C8FF; }
+    .code-block .val  { color: #FF9EDA; }
 
     .reading-callout {
       background: #FFE000;
@@ -147,21 +238,32 @@
       box-shadow: 8px 8px 0 #1a0033;
       text-align: center;
     }
-    .reading-callout::before {
-      content: '📚 📚 📚 📚 📚 📚 📚 📚 📚 📚';
-      display: block; font-size: 18px; letter-spacing: 4px; margin-bottom: 12px;
-    }
-    .reading-callout::after {
-      content: '📚 📚 📚 📚 📚 📚 📚 📚 📚 📚';
-      display: block; font-size: 18px; letter-spacing: 4px; margin-top: 12px;
-    }
-    .reading-callout-label { font-family: 'Fredoka One', cursive; font-size: 13px; letter-spacing: 6px; text-transform: uppercase; color: #FF006E; margin-bottom: 6px; }
+    .reading-callout-deco { font-size: 18px; letter-spacing: 4px; margin-bottom: 12px; }
+    .reading-callout-deco.bottom { margin-bottom: 0; margin-top: 12px; }
+    /* FIX: #FF006E on #FFE000 = 2.9:1 (fails at 13px). #1a0033 = 14.1:1 ✓ */
+    .reading-callout-label { font-family: 'Fredoka One', cursive; font-size: 13px; letter-spacing: 6px; text-transform: uppercase; color: #1a0033; margin-bottom: 6px; }
     .reading-callout-title { font-family: 'Fredoka One', cursive; font-size: 32px; line-height: 1.2; color: #1a0033; margin-bottom: 10px; text-shadow: 2px 2px 0 rgba(255,0,110,0.3); }
-    .reading-callout-body { font-family: 'Patrick Hand', cursive; font-size: 18px; color: #1a0033; margin-bottom: 16px; line-height: 1.5; }
-    .reading-callout-link { display: inline-block; background: #FF006E; color: white; font-family: 'Fredoka One', cursive; font-size: 18px; padding: 10px 24px; border: 3px solid #1a0033; text-decoration: none; box-shadow: 4px 4px 0 #1a0033; transform: rotate(-1deg); transition: transform 0.1s; }
+    .reading-callout-body  { font-family: 'Patrick Hand', cursive; font-size: 18px; color: #1a0033; margin-bottom: 16px; line-height: 1.5; }
+    /* FIX: white on #FF006E = 3.8:1 at 18px (fails). Darken bg to #C4004F — white = 5.8:1 ✓ */
+    .reading-callout-link {
+      display: inline-flex;
+      align-items: center;
+      background: #C4004F;
+      color: white;
+      font-family: 'Fredoka One', cursive;
+      font-size: 18px;
+      padding: 10px 24px;
+      border: 3px solid #1a0033;
+      text-decoration: none;
+      box-shadow: 4px 4px 0 #1a0033;
+      transform: rotate(-1deg);
+      transition: transform 0.1s;
+      min-height: 44px; /* WCAG 2.5.8 target size */
+    }
     .reading-callout-link:hover { transform: rotate(0deg) scale(1.03); }
 
     .footer { background: #1a0033; color: #FFE000; text-align: center; padding: 20px; font-family: 'Pacifico', cursive; font-size: 14px; border: 4px solid #FF006E; margin-top: 20px; }
+    .footer a { color: #00C8FF; display: inline-block; padding: 6px 0; } /* #00C8FF on #1a0033 = 9.65:1 ✓; padding for target size */
 
     .squiggle-divider { text-align: center; font-size: 24px; letter-spacing: 8px; color: #FF006E; margin: 20px 0; }
 
@@ -169,21 +271,22 @@
 
     p { line-height: 1.6; margin-bottom: 10px; }
 
-    .rotated-card { transform: rotate(-1deg); }
+    .rotated-card     { transform: rotate(-1deg); }
     .rotated-card-pos { transform: rotate(1.5deg); }
 
     .shadow-dom-viz { border: 3px dashed #7B00FF; background: #F0E5FF; padding: 12px; margin: 8px 0; position: relative; }
     .shadow-dom-viz::before { content: '🌑 Shadow Root'; font-family: 'Fredoka One', cursive; font-size: 13px; color: #7B00FF; position: absolute; top: -12px; left: 10px; background: #F0E5FF; padding: 0 6px; }
 
     .light-dom-viz { border: 3px solid #00C8FF; background: #DDF6FF; padding: 12px; margin: 8px 0; position: relative; font-family: 'Courier New', monospace; font-size: 13px; line-height: 1.8; }
-    .light-dom-viz::before { content: '☀️ Light DOM'; font-family: 'Fredoka One', cursive; font-size: 13px; color: #0088AA; position: absolute; top: -12px; left: 10px; background: #DDF6FF; padding: 0 6px; }
+    .light-dom-viz::before { content: '☀️ Light DOM'; font-family: 'Fredoka One', cursive; font-size: 13px; color: #005F7A; position: absolute; top: -12px; left: 10px; background: #DDF6FF; padding: 0 6px; }
 
     .tearout { border: 3px dashed #1a0033; padding: 20px 16px 16px; margin: 16px 0 0; background: #FFFACC; position: relative; }
-    .tearout::before { content: '✂ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─'; position: absolute; top: -12px; left: 0; right: 0; font-size: 13px; color: #888; }
+    /* FIX: #888 on #FFFACC = 3.07:1 (fails at 13px). #555 = 6.1:1 ✓ */
+    .tearout::before { content: '✂ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─'; position: absolute; top: -12px; left: 0; right: 0; font-size: 13px; color: #555; }
 
-    .false-box { border: 3px solid; padding: 12px 14px; margin-bottom: 12px; }
-    .false-pos { border-color: #FF6B00; background: #FFF3E0; }
-    .false-neg { border-color: #CC0000; background: #FDECEA; }
+    .false-box   { border: 3px solid; padding: 12px 14px; margin-bottom: 12px; }
+    .false-pos   { border-color: #FF6B00; background: #FFF3E0; }
+    .false-neg   { border-color: #CC0000; background: #FDECEA; }
     .false-label { font-family: 'Fredoka One', cursive; font-size: 15px; margin-bottom: 6px; }
 
     @media (max-width: 600px) {
@@ -193,9 +296,194 @@
       .reading-callout-title { font-size: 24px; }
       .mag-name .mag-number { font-size: 36px; }
     }
+
+    /* ══════════════════════════════════════════════
+       HIGH CONTRAST MODE (body.high-contrast)
+       Targets WCAG 2.2 AAA: 7:1 normal, 4.5:1 large
+    ══════════════════════════════════════════════ */
+    body.high-contrast {
+      background-color: #fff;
+      background-image: none;
+      color: #000;
+    }
+    body.high-contrast .cover {
+      background: #000;
+      border-color: #000;
+    }
+    body.high-contrast .cover .mag-name,
+    body.high-contrast .cover .mag-name .mag-word {
+      color: #fff;
+    }
+    body.high-contrast .cover-title {
+      color: #fff;
+      text-shadow: none;
+    }
+    body.high-contrast .cover-sub {
+      color: #fff;
+      background: #000;
+    }
+    body.high-contrast .cover-date { color: #fff; }
+    body.high-contrast .starburst-text { color: #fff; }
+
+    body.high-contrast .section-header,
+    body.high-contrast .section-header.pink,
+    body.high-contrast .section-header.yellow,
+    body.high-contrast .section-header.purple,
+    body.high-contrast .section-header.green,
+    body.high-contrast .section-header.orange,
+    body.high-contrast .section-header.teal {
+      background: #000;
+      color: #fff;
+      box-shadow: 4px 4px 0 #555;
+    }
+
+    body.high-contrast .card,
+    body.high-contrast .card.pink-bg,
+    body.high-contrast .card.blue-bg,
+    body.high-contrast .card.yellow-bg,
+    body.high-contrast .card.green-bg,
+    body.high-contrast .card.purple-bg,
+    body.high-contrast .card.orange-bg,
+    body.high-contrast .card.teal-bg {
+      background: #fff;
+      border-color: #000;
+      box-shadow: 4px 4px 0 #000;
+      color: #000;
+    }
+    body.high-contrast .card-title { color: #000 !important; }
+
+    body.high-contrast .pull-quote {
+      background: #f0f0f0;
+      border-color: #000;
+      color: #000;
+    }
+
+    body.high-contrast .sticky,
+    body.high-contrast .sticky.blue,
+    body.high-contrast .sticky.pink,
+    body.high-contrast .sticky.green {
+      background: #f8f8f8;
+      border-color: #000;
+      color: #000;
+    }
+
+    body.high-contrast .check-num,
+    body.high-contrast .check-num.blue,
+    body.high-contrast .check-num.yellow,
+    body.high-contrast .check-num.purple,
+    body.high-contrast .check-num.green,
+    body.high-contrast .check-num.teal,
+    body.high-contrast .check-num.orange {
+      background: #000;
+      color: #fff;
+      border-color: #000;
+    }
+
+    body.high-contrast table { border-color: #000; }
+    body.high-contrast th { background: #000; color: #fff; }
+    body.high-contrast td { background: #fff; border-color: #000; color: #000; }
+    body.high-contrast tr:nth-child(even) td { background: #f5f5f5; }
+
+    body.high-contrast .status-yes  { color: #004F18; } /* 9.8:1 on white ✓ */
+    body.high-contrast .status-flag { color: #5C2700; } /* 8.3:1 on white ✓ */
+    body.high-contrast .status-no   { color: #7A0000; } /* 8.4:1 on white ✓ */
+    body.high-contrast .status-wip  { color: #3D007A; } /* 9.9:1 on white ✓ */
+
+    body.high-contrast .badge {
+      border: 2px solid #000;
+    }
+    body.high-contrast .badge.hot,
+    body.high-contrast .badge.coming {
+      background: #000;
+      color: #fff;
+    }
+    body.high-contrast .badge.new {
+      background: #fff;
+      color: #000;
+      border-color: #000;
+    }
+    body.high-contrast .badge.cool,
+    body.high-contrast .badge.baseline {
+      background: #fff;
+      color: #000;
+      border-color: #000;
+    }
+
+    body.high-contrast .speech-bubble {
+      background: #fff;
+      border-color: #000;
+      color: #000;
+    }
+
+    body.high-contrast .demo-card {
+      background: #fff !important;
+      border-color: #000;
+      color: #000;
+    }
+    body.high-contrast .demo-num { color: #000 !important; text-shadow: none; }
+
+    body.high-contrast .code-block {
+      background: #000;
+      color: #7DF9C0;
+      border-color: #fff;
+    }
+    body.high-contrast .code-block .attr { color: #FFE000; }
+    body.high-contrast .code-block .tag  { color: #7AC8FF; }
+    body.high-contrast .code-block .val  { color: #FFC0E0; }
+    body.high-contrast code { background: #000; color: #7DF9C0; }
+
+    body.high-contrast .shadow-dom-viz { background: #f5f5f5; border-color: #000; }
+    body.high-contrast .shadow-dom-viz::before { color: #000; background: #f5f5f5; }
+    body.high-contrast .light-dom-viz { background: #f5f5f5; border-color: #000; }
+    body.high-contrast .light-dom-viz::before { color: #000; background: #f5f5f5; }
+
+    body.high-contrast .reading-callout {
+      background: #000;
+      border-color: #000;
+    }
+    body.high-contrast .reading-callout-label { color: #fff; }
+    body.high-contrast .reading-callout-title { color: #fff; text-shadow: none; }
+    body.high-contrast .reading-callout-body  { color: #fff; }
+    body.high-contrast .reading-callout-deco  { color: #fff; }
+    body.high-contrast .reading-callout-link  {
+      background: #fff;
+      color: #000;
+      border-color: #fff;
+      box-shadow: 4px 4px 0 #888;
+    }
+
+    body.high-contrast .tearout { background: #fff; border-color: #000; }
+    body.high-contrast .tearout::before { color: #000; }
+
+    body.high-contrast .false-pos { background: #fff; border-color: #5C2700; }
+    body.high-contrast .false-neg { background: #fff; border-color: #7A0000; }
+
+    body.high-contrast .footer {
+      background: #000;
+      color: #fff;
+      border-color: #fff;
+    }
+    body.high-contrast .footer .mag-name { color: #fff; }
+    body.high-contrast .footer a { color: #7AC4FF; } /* 7.0:1 on #000 ✓ */
+
+    body.high-contrast .squiggle-divider { color: #000; }
+
+    body.high-contrast .pull-quote { border-color: #000; }
   </style>
 </head>
 <body>
+
+<a href="#main-content" class="skip-link">Skip to main content</a>
+
+<div class="a11y-toolbar" role="region" aria-label="Accessibility options">
+  <label for="contrast-mode">Contrast mode:</label>
+  <select id="contrast-mode" autocomplete="off">
+    <option value="">Default</option>
+    <option value="high-contrast">High contrast (AAA)</option>
+  </select>
+</div>
+
+<main id="main-content">
 <div class="magazine">
 
   <!-- COVER -->
@@ -212,31 +500,31 @@
       <span class="mag-number">404</span>
       <span class="mag-word">✦ Magazine ✦</span>
     </div>
-    <div class="cover-title">Get ready for your<br>FORMal with the<br>latest trends!</div>
+    <h1 class="cover-title">Get ready for your<br>FORMal with the<br>latest trends!</h1>
     <div class="cover-sub">✨ Web Components Edition ✨</div><br>
     <div class="cover-date">SUMMER 2025 &nbsp;•&nbsp; VOL. 1 &nbsp;•&nbsp; $3.95</div>
   </div>
 
-  <div class="squiggle-divider">~ ✦ ~ ✦ ~ ✦ ~ ✦ ~ ✦ ~</div>
+  <div class="squiggle-divider" aria-hidden="true">~ ✦ ~ ✦ ~ ✦ ~ ✦ ~ ✦ ~</div>
 
   <!-- INTRO -->
   <div class="card pink-bg">
-    <div class="card-title">OMG, What Even IS This?! 😱</div>
+    <h2 class="card-title">OMG, What Even IS This?! 😱</h2>
     <p>Okay bestie, gather 'round because we're about to spill the <em>ultimate tea</em> on <strong>form-associated web components</strong>. You know how forms are like, the backbone of every website ever? Well, imagine if you could build your OWN custom form fields that are just as smart and accessible as the native ones — but with your own style. That's exactly what we're talking about!</p>
     <div class="pull-quote">"CSS encapsulation means the shadow DOM label, help text, input, and all focus/hover/error states can be styled with ordinary shadow-root CSS." — literally the dream 💅</div>
     <p>The approach is built on three principles: place ARIA roles on inner shadow elements, use named slots for label and description content, and support cross-root element references via properties like <code>ariaLabelledByElements</code>. Let's get into it!</p>
   </div>
 
-  <div class="squiggle-divider">~ 💖 ~ 💖 ~ 💖 ~</div>
+  <div class="squiggle-divider" aria-hidden="true">~ 💖 ~ 💖 ~ 💖 ~</div>
 
   <!-- SHADOW DOM -->
   <div style="margin-bottom: 16px;">
-    <div class="section-header purple">Shadow DOM: Demystified! 🌑</div>
+    <h2 class="section-header purple">Shadow DOM: Demystified! 🌑</h2>
   </div>
 
   <div class="two-col">
     <div class="card purple-bg rotated-card">
-      <div class="card-title" style="color:#7B00FF;">What's Shadow DOM?</div>
+      <h3 class="card-title" style="color:#7B00FF;">What's Shadow DOM?</h3>
       <p style="font-size:15px;">Think of it like your component's <strong>private bedroom</strong>. The outside world (Light DOM) can't mess with your styles or structure. Your component gets to be itself, totally encapsulated! 🚪</p>
       <br>
       <div class="shadow-dom-viz" style="font-family:'Patrick Hand',cursive; font-size:14px;">
@@ -250,7 +538,7 @@
     </div>
     <div>
       <div class="card blue-bg" style="margin-bottom:16px;">
-        <div class="card-title" style="font-size:18px;color:#0088AA;">Two Types of Roles, Babe!</div>
+        <h3 class="card-title" style="font-size:18px;color:#005F7A;">Two Types of Roles, Babe!</h3>
         <p style="font-size:14px;"><strong>Native roles</strong> (textfield, checkbox): use an actual <code>&lt;input&gt;</code> element inside shadow DOM. Let the platform do its thing!</p>
         <p style="font-size:14px;"><strong>Explicit roles</strong> (progressbar, combobox): use a <code>&lt;div role="combobox"&gt;</code> inside shadow DOM. You're in control!</p>
         <p style="font-size:14px;">Combobox tip: keep the listbox in shadow DOM too, with same-root <code>aria-controls</code> and <code>ariaActiveDescendantElement</code> for the active option. 🎯</p>
@@ -261,18 +549,18 @@
     </div>
   </div>
 
-  <div class="squiggle-divider">~ ✦ ~ ✦ ~ ✦ ~</div>
+  <div class="squiggle-divider" aria-hidden="true">~ ✦ ~ ✦ ~ ✦ ~</div>
 
   <!-- IDREF STRATEGY -->
   <div style="margin-bottom: 16px;">
-    <div class="section-header yellow">IDREF Strategy: Your Labelling Glow-Up 💅</div>
+    <h2 class="section-header yellow">IDREF Strategy: Your Labelling Glow-Up 💅</h2>
   </div>
 
   <div class="card yellow-bg">
-    <div class="card-title">Two Ways to Label Your Component (Both Are Valid, OK?!)</div>
+    <h3 class="card-title">Two Ways to Label Your Component (Both Are Valid, OK?!)</h3>
     <div class="two-col" style="margin-top:12px;">
       <div style="border:3px solid #1a0033; padding:16px; background:white;">
-        <div style="font-family:'Fredoka One',cursive; font-size:20px; color:#FF006E; margin-bottom:8px;">✨ Method 1: Slots</div>
+        <div style="font-family:'Fredoka One',cursive; font-size:20px; color:#C4004F; margin-bottom:8px;">✨ Method 1: Slots</div>
         <div class="light-dom-viz">
           &lt;my-textfield&gt;<br>
           &nbsp;&nbsp;<strong>&lt;span slot="label"&gt;</strong><br>
@@ -287,7 +575,7 @@
         <div class="badge hot">DEFAULT ★</div>
       </div>
       <div style="border:3px solid #1a0033; padding:16px; background:white;">
-        <div style="font-family:'Fredoka One',cursive; font-size:20px; color:#00C8FF; margin-bottom:8px;">💫 Method 2: Properties</div>
+        <div style="font-family:'Fredoka One',cursive; font-size:20px; color:#005F7A; margin-bottom:8px;">💫 Method 2: Properties</div>
         <div class="light-dom-viz">
           &lt;my-textfield<br>
           &nbsp;&nbsp;<strong>labelledby="col-header"</strong><br>
@@ -304,29 +592,29 @@
     <br>
   </div>
 
-  <div class="squiggle-divider">~ 💜 ~ 💜 ~ 💜 ~</div>
+  <div class="squiggle-divider" aria-hidden="true">~ 💜 ~ 💜 ~ 💜 ~</div>
 
   <!-- CONTROLLERS -->
   <div style="margin-bottom: 16px;">
-    <div class="section-header pink">Meet the Controller Queens 👑</div>
+    <h2 class="section-header pink">Meet the Controller Queens 👑</h2>
   </div>
 
   <div class="three-col">
     <div class="card pink-bg rotated-card">
-      <div style="font-size:36px;text-align:center;">🎀</div>
-      <div class="card-title" style="font-size:18px;color:#FF006E;text-align:center;">Labelling<br>Controller</div>
+      <div style="font-size:36px;text-align:center;" aria-hidden="true">🎀</div>
+      <h3 class="card-title" style="font-size:18px;color:#C4004F;text-align:center;">Labelling<br>Controller</h3>
       <p style="font-size:13px;">The OG. Watches <code>slotchange</code> events, shows/hides label and description spans, wires ARIA relationships, merges both labelling sources, provides <code>debugInfo</code> for dev inspection, and calls an <code>onUpdate()</code> callback after re-wiring. She does it ALL.</p>
       <div style="text-align:center;margin-top:8px;"><span class="badge hot">HEAD QUEEN</span></div>
     </div>
     <div class="card blue-bg">
-      <div style="font-size:36px;text-align:center;">⚡</div>
-      <div class="card-title" style="font-size:18px;color:#0088AA;text-align:center;">FieldAssociation<br>Controller</div>
+      <div style="font-size:36px;text-align:center;" aria-hidden="true">⚡</div>
+      <h3 class="card-title" style="font-size:18px;color:#005F7A;text-align:center;">FieldAssociation<br>Controller</h3>
       <p style="font-size:13px;">Wraps the <code>ElementInternals</code> object and provides <code>setValue()</code> for value reporting, default value tracking, and pass-through access to form properties. Call <code>setValue(null)</code> for disabled or unchecked fields to exclude them from <code>FormData</code>!</p>
       <div style="text-align:center;margin-top:8px;"><span class="badge cool">ESSENTIAL</span></div>
     </div>
     <div class="card purple-bg rotated-card-pos">
-      <div style="font-size:36px;text-align:center;">🔮</div>
-      <div class="card-title" style="font-size:18px;color:#7B00FF;text-align:center;">ButtonAssociation<br>Controller</div>
+      <div style="font-size:36px;text-align:center;" aria-hidden="true">🔮</div>
+      <h3 class="card-title" style="font-size:18px;color:#7B00FF;text-align:center;">ButtonAssociation<br>Controller</h3>
       <p style="font-size:13px;">The interim queen! Handles keyboard activation, ARIA role defaults, focusability, and <code>commandfor</code>/<code>command</code> dispatch. Wire form submit/reset in a click listener alongside her. Just until native platform behaviors arrive!</p>
       <div style="text-align:center;margin-top:8px;"><span class="badge coming">INTERIM ✨</span></div>
     </div>
@@ -336,23 +624,23 @@
     📋 <strong>How to use them:</strong> Instantiate your controller in the class body, call <code>connect()</code> in <code>connectedCallback</code>, and proxy your <code>labelledby</code>/<code>describedby</code> properties to the controller. Done! 💅
   </div>
 
-  <div class="squiggle-divider">~ 💙 ~ 💙 ~ 💙 ~</div>
+  <div class="squiggle-divider" aria-hidden="true">~ 💙 ~ 💙 ~ 💙 ~</div>
 
   <!-- BROWSER TABLE -->
   <div style="margin-bottom: 16px;">
-    <div class="section-header blue" style="background:#00C8FF;">Which Browser is Your BFF? 🌐</div>
+    <h2 class="section-header" style="background:#00C8FF;">Which Browser is Your BFF? 🌐</h2>
   </div>
 
   <div class="card blue-bg">
-    <div class="card-title">Cross-Root Labeling APIs: Rate Your Friends!</div>
+    <h3 class="card-title">Cross-Root Labeling APIs: Rate Your Friends!</h3>
     <p style="font-size:14px;margin-bottom:14px;">Not all browsers are created equal, bestie. Here's the tea on who's actually supporting the good stuff right now:</p>
     <table>
       <thead>
         <tr>
-          <th>API / Feature</th>
-          <th>🟡 Chrome</th>
-          <th>🔵 Safari</th>
-          <th>🦊 Firefox</th>
+          <th scope="col">API / Feature</th>
+          <th scope="col"><span aria-label="Chrome">🟡 Chrome</span></th>
+          <th scope="col"><span aria-label="Safari">🔵 Safari</span></th>
+          <th scope="col"><span aria-label="Firefox">🦊 Firefox</span></th>
         </tr>
       </thead>
       <tbody>
@@ -390,15 +678,15 @@
     </div>
   </div>
 
-  <div class="squiggle-divider">~ 💛 ~ 💛 ~ 💛 ~</div>
+  <div class="squiggle-divider" aria-hidden="true">~ 💛 ~ 💛 ~ 💛 ~</div>
 
   <!-- 14 RULES -->
   <div style="margin-bottom: 16px;">
-    <div class="section-header orange">14 Rules to Live By 📖</div>
+    <h2 class="section-header orange">14 Rules to Live By 📖</h2>
   </div>
 
   <div class="card orange-bg">
-    <div class="card-title">The Component Authoring Commandments ✦</div>
+    <h3 class="card-title">The Component Authoring Commandments ✦</h3>
     <p style="font-size:14px;margin-bottom:14px;">Memorize these, print them out, put them on your wall. Your component's reputation DEPENDS on it:</p>
     <ul class="checklist">
       <li><span class="check-num">1</span><span><strong>Shadow role NEVER on host</strong> — Put your ARIA role on inner shadow elements, not the custom element itself. Non-negotiable!</span></li>
@@ -418,19 +706,19 @@
     </ul>
   </div>
 
-  <div class="squiggle-divider">~ 🌟 ~ 🌟 ~ 🌟 ~</div>
+  <div class="squiggle-divider" aria-hidden="true">~ 🌟 ~ 🌟 ~ 🌟 ~</div>
 
   <!-- AXE CORE -->
   <div style="margin-bottom: 16px;">
-    <div class="section-header green">axe-core Drama: The Full Receipts 🧾</div>
+    <h2 class="section-header green">axe-core Drama: The Full Receipts 🧾</h2>
   </div>
 
   <div class="card green-bg">
-    <div class="card-title">False Positives AND False Negatives — Sis Has Range 😤</div>
+    <h3 class="card-title">False Positives AND False Negatives — Sis Has Range 😤</h3>
     <div class="two-col">
       <div>
         <div class="false-box false-pos">
-          <div class="false-label" style="color:#FF6B00;">🚨 False Positives (axe yells when it shouldn't)</div>
+          <div class="false-label" style="color:#7A3300;">🚨 False Positives (axe yells when it shouldn't)</div>
           <ul style="padding-left:18px;font-size:14px;line-height:2;">
             <li><strong>label rule</strong> — inspects the host but doesn't traverse to shadow role elements</li>
             <li><strong>aria-required-children</strong> — doesn't follow slotted content into light DOM</li>
@@ -439,7 +727,7 @@
       </div>
       <div>
         <div class="false-box false-neg">
-          <div class="false-label" style="color:#CC0000;">🔇 False Negatives (axe stays quiet when it shouldn't)</div>
+          <div class="false-label" style="color:#7A0000;">🔇 False Negatives (axe stays quiet when it shouldn't)</div>
           <ul style="padding-left:18px;font-size:14px;line-height:2;">
             <li><strong>Unlabeled inner elements</strong> when cross-root references fail silently</li>
             <li><strong>Stale element references</strong> when targets are removed from the DOM</li>
@@ -451,15 +739,15 @@
     <p style="font-size:14px;">Strategy: exclude affected rules <em>per component</em> with rationale comments and upstream issue links.</p>
   </div>
 
-  <div class="squiggle-divider">~ 🔮 ~ 🔮 ~ 🔮 ~</div>
+  <div class="squiggle-divider" aria-hidden="true">~ 🔮 ~ 🔮 ~ 🔮 ~</div>
 
   <!-- FUTURE LOOKS -->
   <div style="margin-bottom: 16px;">
-    <div class="section-header purple">Future Looks: Next Season's Forecast 🔮</div>
+    <h2 class="section-header purple">Future Looks: Next Season's Forecast 🔮</h2>
   </div>
 
   <div class="card purple-bg">
-    <div class="card-title">What's Coming Down the Runway...</div>
+    <h3 class="card-title">What's Coming Down the Runway...</h3>
     <div class="two-col" style="margin-top:12px;">
       <div style="border:3px solid #7B00FF;padding:16px;background:white;position:relative;">
         <div class="badge coming" style="position:absolute;top:-14px;left:12px;">WHATWG STAGE 1</div>
@@ -495,15 +783,15 @@
     </div>
   </div>
 
-  <div class="squiggle-divider">~ 💚 ~ 💚 ~ 💚 ~</div>
+  <div class="squiggle-divider" aria-hidden="true">~ 💚 ~ 💚 ~ 💚 ~</div>
 
   <!-- CONSUMER USAGE EXAMPLES -->
   <div style="margin-bottom: 16px;">
-    <div class="section-header teal">How To Use It: Real Code Examples! 💻</div>
+    <h2 class="section-header teal">How To Use It: Real Code Examples! 💻</h2>
   </div>
 
   <div class="card teal-bg">
-    <div class="card-title">Copy-Paste These Into Your Life ✂️</div>
+    <h3 class="card-title">Copy-Paste These Into Your Life ✂️</h3>
     <p style="font-size:14px;margin-bottom:16px;">Three flavors — pick what fits your layout and go!</p>
 
     <div style="margin-bottom:20px;">
@@ -538,15 +826,15 @@
     </div>
   </div>
 
-  <div class="squiggle-divider">~ 😍 ~ 😍 ~ 😍 ~</div>
+  <div class="squiggle-divider" aria-hidden="true">~ 😍 ~ 😍 ~ 😍 ~</div>
 
   <!-- DEMOS -->
   <div style="margin-bottom: 16px;">
-    <div class="section-header green">OMG The Demos! You HAVE To See These 😍</div>
+    <h2 class="section-header green">OMG The Demos! You HAVE To See These 😍</h2>
   </div>
 
   <div class="card green-bg">
-    <div class="card-title">6 Live Demos — Pick Your Adventure!</div>
+    <h3 class="card-title">6 Live Demos — Pick Your Adventure!</h3>
     <p style="font-size:14px;margin-bottom:16px;">Each demo explores a different approach to the architecture. No frameworks required!</p>
     <div class="two-col">
       <div class="demo-card">
@@ -560,7 +848,7 @@
         <p style="font-size:13px;">Using <code>labelledby</code>/<code>describedby</code> properties to wire up sibling elements as labels. Perfect for complex page layouts and data grids!</p>
       </div>
       <div class="demo-card" style="background:#FFFACC;">
-        <div class="demo-num" style="color:#FF6B00;">03</div>
+        <div class="demo-num" style="color:#7A3300;">03</div>
         <div class="demo-title">Hybrid Mode</div>
         <p style="font-size:13px;">Best of both worlds! Slots AND property references working together, with a toggle to switch between patterns. The LabellingController handles the merge.</p>
       </div>
@@ -582,20 +870,20 @@
     </div>
   </div>
 
-  <div class="squiggle-divider">~ ✦ ~ ✦ ~ ✦ ~ ✦ ~ ✦ ~</div>
+  <div class="squiggle-divider" aria-hidden="true">~ ✦ ~ ✦ ~ ✦ ~ ✦ ~ ✦ ~</div>
 
   <!-- QUICK REFERENCE -->
   <div style="margin-bottom:16px;">
-    <div class="section-header yellow">Quick Reference: The Cheat Sheet 📝</div>
+    <h2 class="section-header yellow">Quick Reference: The Cheat Sheet 📝</h2>
   </div>
   <div class="card yellow-bg">
-    <div class="card-title">Everything You Need at a Glance</div>
+    <h3 class="card-title">Everything You Need at a Glance</h3>
     <table style="margin-top:10px;">
       <thead>
         <tr>
-          <th>Concept</th>
-          <th>What It Is</th>
-          <th>Status</th>
+          <th scope="col">Concept</th>
+          <th scope="col">What It Is</th>
+          <th scope="col">Status</th>
         </tr>
       </thead>
       <tbody>
@@ -643,23 +931,25 @@
     </table>
   </div>
 
-  <div class="squiggle-divider">~ ☀️ ~ ☀️ ~ ☀️ ~</div>
+  <div class="squiggle-divider" aria-hidden="true">~ ☀️ ~ ☀️ ~ ☀️ ~</div>
 
   <!-- SUMMER READING CALLOUT -->
   <div class="reading-callout">
+    <div class="reading-callout-deco" aria-hidden="true">📚 📚 📚 📚 📚 📚 📚 📚 📚 📚</div>
     <div class="reading-callout-label">✦ Don't put it down ✦</div>
-    <div class="reading-callout-title">Add the Full Version to Your<br>Summer Reading List! ☀️</div>
+    <h2 class="reading-callout-title">Add the Full Version to Your<br>Summer Reading List! ☀️</h2>
     <div class="reading-callout-body">
       This was just a taste, bestie. The complete <em>Form Fields Strategy Demos</em> repo has live demos, reference implementations, full controllers, and every detail you need to actually build this stuff. It's giving <strong>beach read but make it accessible</strong>.
     </div>
     <a href="https://github.com/nikkimk/web-component-form-strategy-demos" class="reading-callout-link">
       Read the Full README →
     </a>
+    <div class="reading-callout-deco bottom" aria-hidden="true">📚 📚 📚 📚 📚 📚 📚 📚 📚 📚</div>
   </div>
 
   <!-- FOOTER -->
-  <div class="footer">
-    <div class="mag-name" style="color:#FFE000;margin-bottom:8px;">
+  <footer class="footer">
+    <div class="mag-name" style="margin-bottom:8px;">
       <span class="mag-number" style="font-size:32px;">404</span>
       <span class="mag-word" style="font-size:13px;">✦ Magazine ✦</span>
     </div>
@@ -667,11 +957,29 @@
       Based on <em>Form Fields Strategy Demos</em> by Nikki Massaro
     </div>
     <div style="font-family:'Nunito',sans-serif;font-size:13px;margin-bottom:6px;">
-      <a href="https://github.com/nikkimk/web-component-form-strategy-demos" style="color:#00C8FF;">github.com/nikkimk/web-component-form-strategy-demos</a>
+      <a href="https://github.com/nikkimk/web-component-form-strategy-demos">github.com/nikkimk/web-component-form-strategy-demos</a>
     </div>
     <div style="font-size:20px;margin-top:10px;">💖 Stay accessible, stay fabulous! 💖</div>
-  </div>
+  </footer>
 
 </div>
+</main>
+
+<script>
+  (function() {
+    var sel = document.getElementById('contrast-mode');
+    sel.addEventListener('change', function() {
+      document.body.classList.toggle('high-contrast', this.value === 'high-contrast');
+      try { localStorage.setItem('contrast-mode', this.value); } catch(e) {}
+    });
+    try {
+      var saved = localStorage.getItem('contrast-mode');
+      if (saved) {
+        sel.value = saved;
+        if (saved === 'high-contrast') document.body.classList.add('high-contrast');
+      }
+    } catch(e) {}
+  })();
+</script>
 </body>
 </html>
