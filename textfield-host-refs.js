@@ -12,14 +12,20 @@
  * the accessibility tree — it exists purely for editing/form behavior. The host
  * is the exposed textbox; `delegatesFocus` routes the host's tab stop to the input.
  *
- * Value exposure — a textbox's accessible value comes from the content of the
- * element that carries the role (the host). Since the editable input is
- * `aria-hidden`, we mirror what's typed into a **visually-hidden but NOT
- * aria-hidden** node inside the host, so it becomes the host textbox's value in
- * the accessibility tree. The label/help spans are `aria-hidden` (still
- * referenced through `internals` for name/description) so their text doesn't
- * leak into that value. The value is also mirrored to the component's form value
- * via `ElementInternals.setFormValue`.
+ * Value: the host's `value` reflects whatever is typed into the hidden input,
+ * and is mirrored to the component's form value via `ElementInternals.setFormValue`
+ * so it submits and resets alongside native fields. (The native `input` event is
+ * `composed`, so it already bubbles out of the shadow root for host listeners.)
+ *
+ * KNOWN LIMITATION — the value is NOT exposed to the accessibility tree. A
+ * textbox's accessible value only exists when the element carrying the role is
+ * itself editable (`contenteditable`) or a native control; a static
+ * `role="textbox"` on the host has no value, and mirroring text into a hidden
+ * node does not create one. So a screen reader announces this field's name,
+ * role, and description, but not its current text. This is an inherent
+ * trade-off of "role on the host + aria-hidden native input": to expose a live
+ * value you must instead let the native input own the role, or make the host
+ * itself `contenteditable`.
  *
  * The same component also supports page-level labels: add `label-target` /
  * `help-target` attributes pointing at light-DOM element IDs and those are
@@ -33,9 +39,6 @@ import {
     flattenedText,
 } from './form-field-base.js';
 
-const VISUALLY_HIDDEN =
-    'position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;border:0;';
-
 class TextfieldHostRefs extends HTMLElement {
     static formAssociated = true;
 
@@ -44,7 +47,6 @@ class TextfieldHostRefs extends HTMLElement {
     #labelEl;
     #helpEl;
     #inputEl;
-    #valueEl;
     #unwatch = () => {};
 
     constructor() {
@@ -57,22 +59,19 @@ class TextfieldHostRefs extends HTMLElement {
         this.shadowRoot.innerHTML = `
             <link rel="stylesheet" href="./styles.css" />
             <div class="control-surface">
-                <span class="field-label" id="label" part="label" aria-hidden="true"><slot name="label"></slot></span>
+                <span class="field-label" id="label" part="label"><slot name="label"></slot></span>
                 <input
                     type="text"
                     class="textfield-input-native"
                     part="input"
                     aria-hidden="true"
                 />
-                <!-- Mirrors the typed value into the host textbox's accessible content. -->
-                <span class="field-value" part="value" style="${VISUALLY_HIDDEN}"></span>
-                <span class="field-help" id="description" part="help" aria-hidden="true"><slot name="help-text"></slot></span>
+                <span class="field-help" id="description" part="help"><slot name="help-text"></slot></span>
             </div>
         `;
         this.#labelEl = this.shadowRoot.querySelector('.field-label');
         this.#helpEl = this.shadowRoot.querySelector('.field-help');
         this.#inputEl = this.shadowRoot.querySelector('.textfield-input-native');
-        this.#valueEl = this.shadowRoot.querySelector('.field-value');
 
         this.#ariaController = new SplitSurfaceAriaController({
             host: this,
@@ -121,11 +120,7 @@ class TextfieldHostRefs extends HTMLElement {
     #onInput = () => this.#syncValue();
 
     #syncValue() {
-        const value = this.#inputEl?.value ?? '';
-        // Expose the value to the accessibility tree as the host textbox's content…
-        if (this.#valueEl) this.#valueEl.textContent = value;
-        // …and to forms.
-        this.#internals.setFormValue(value);
+        this.#internals.setFormValue(this.#inputEl?.value ?? '');
     }
 
     #afterSync() {
