@@ -9,8 +9,9 @@
  * The label and help containers are component-owned shadow spans wrapping named
  * slots, referenced from the host through `internals.ariaLabelledByElements`
  * (shadow) or, with `label-target` / `help-target`, `host.ariaLabelledByElements`
- * (light). The native input is labelled same-root and wrapped in a `<label>` so
- * clicking the text toggles it; `delegatesFocus` routes the host's tab stop to it.
+ * (light). The native input is `aria-hidden` so it doesn't duplicate the host's
+ * checkbox role — the host is the exposed control. It stays wrapped in a
+ * `<label>` so clicking the text toggles it; `delegatesFocus` routes focus to it.
  */
 import {
     SplitSurfaceAriaController,
@@ -39,8 +40,7 @@ class CheckboxHostRefs extends HTMLElement {
             <link rel="stylesheet" href="./styles.css" />
             <div class="control-surface">
                 <label class="checkbox-native-surface" part="surface">
-                    <input type="checkbox" class="checkbox-input-native" part="input"
-                        aria-labelledby="label" aria-describedby="description" />
+                    <input type="checkbox" class="checkbox-input-native" part="input" aria-hidden="true" />
                     <span class="field-label checkbox-label-text" id="label" part="label"><slot name="label"></slot></span>
                 </label>
                 <span class="field-help" id="description" part="help"><slot name="help-text"></slot></span>

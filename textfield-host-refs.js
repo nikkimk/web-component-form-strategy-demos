@@ -8,9 +8,9 @@
  * the ID targets stay inside the shadow root and are wired with
  * `internals.ariaLabelledByElements`.
  *
- * The inner input is labelled with same-root `aria-labelledby` /
- * `aria-describedby` (its label spans share the shadow root), and
- * `delegatesFocus` routes the host's tab stop to it.
+ * The inner input is `aria-hidden` so it doesn't duplicate the host's role in
+ * the accessibility tree — it exists purely for editing/form behavior. The host
+ * is the exposed textbox; `delegatesFocus` routes the host's tab stop to the input.
  *
  * The same component also supports page-level labels: add `label-target` /
  * `help-target` attributes pointing at light-DOM element IDs and those are
@@ -46,8 +46,7 @@ class TextfieldHostRefs extends HTMLElement {
                     type="text"
                     class="textfield-input-native"
                     part="input"
-                    aria-labelledby="label"
-                    aria-describedby="description"
+                    aria-hidden="true"
                 />
                 <span class="field-help" id="description" part="help"><slot name="help-text"></slot></span>
             </div>
