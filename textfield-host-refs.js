@@ -1,19 +1,23 @@
 /**
  * <textfield-host-refs>
  *
- * Host-role textfield. `role="textbox"` lives on the host via ElementInternals;
- * the inner input surface is presentational. The label and help containers are
- * component-owned spans in the shadow DOM, each wrapping a named slot for the
- * text. Because the host references those shadow spans, the ID targets stay
- * inside the shadow root and are wired with `internals.ariaLabelledByElements`.
+ * Host-role textfield that keeps a **native `<input>` in its shadow DOM** for
+ * real editing and form behavior. `role="textbox"` still lives on the host via
+ * ElementInternals, and the label/help containers are component-owned shadow
+ * spans wrapping named slots. Because the host references those shadow spans,
+ * the ID targets stay inside the shadow root and are wired with
+ * `internals.ariaLabelledByElements`.
+ *
+ * The inner input is labelled with same-root `aria-labelledby` /
+ * `aria-describedby` (its label spans share the shadow root), and
+ * `delegatesFocus` routes the host's tab stop to it.
  *
  * The same component also supports page-level labels: add `label-target` /
  * `help-target` attributes pointing at light-DOM element IDs and those are
- * wired with `host.ariaLabelledByElements` instead.
+ * wired with `host.ariaLabelledByElements`.
  */
 import {
     SplitSurfaceAriaController,
-    shadowLabelHelpMarkup,
     resolveSplitSurfaceFieldRefs,
     watchSlottedFieldRefs,
     logAriaRefs,
@@ -29,16 +33,23 @@ class TextfieldHostRefs extends HTMLElement {
 
     constructor() {
         super();
+        this.attachShadow({ mode: 'open', delegatesFocus: true });
         this.#internals = this.attachInternals();
-        this.attachShadow({ mode: 'open' });
     }
 
     connectedCallback() {
         this.shadowRoot.innerHTML = `
             <link rel="stylesheet" href="./styles.css" />
             <div class="control-surface">
-                ${shadowLabelHelpMarkup()}
-                <div class="textfield-input" part="input" aria-hidden="true"></div>
+                <span class="field-label" id="label" part="label"><slot name="label"></slot></span>
+                <input
+                    type="text"
+                    class="textfield-input-native"
+                    part="input"
+                    aria-labelledby="label"
+                    aria-describedby="description"
+                />
+                <span class="field-help" id="description" part="help"><slot name="help-text"></slot></span>
             </div>
         `;
         this.#labelEl = this.shadowRoot.querySelector('.field-label');
@@ -48,6 +59,9 @@ class TextfieldHostRefs extends HTMLElement {
             host: this,
             internals: this.#internals,
             role: 'textbox',
+            // The native <input> is the tab stop (delegatesFocus), so the host
+            // itself does not take a separate tabindex.
+            focusable: false,
             resolveRefs: () =>
                 resolveSplitSurfaceFieldRefs(this, {
                     shadowLabelElements: flattenedText(this.#labelEl) ? [this.#labelEl] : [],
