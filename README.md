@@ -104,6 +104,8 @@ Use `delegatesFocus: true` when attaching the shadow root so a single tab stop o
 this.attachShadow({ mode: 'open', delegatesFocus: true });
 ```
 
+**The counter-exploration.** The [host-role demos](./demo-shadow-label.html) put the role on the host anyway (via `ElementInternals`) to show the wiring it requires: because a host `aria-labelledby` IDREF can't reach into the host's own shadow root, shadow-resident label/help spans are wired with `internals.ariaLabelledByElements` (with a mirrored `internals.ariaLabel` fallback), while page-level labels use `host.ariaLabelledByElements`. See [`SplitSurfaceAriaController`](./docs/controllers/split-surface-aria-controller.md).
+
 ---
 
 ## Labelling strategy
@@ -1071,6 +1073,8 @@ The correct response is to exclude affected rules per story (not globally), trea
 |------|-------------|
 | [Shadow DOM label and description](./demo-shadow-role.html) | Named slots — same-root `aria-labelledby`/`aria-describedby` |
 | [Light DOM siblings](./demo-light-siblings.html) | `labelledby` / `describedby` properties — `ariaLabelledByElements` cross-root element refs |
+| [Host role — shadow DOM label and help](./demo-shadow-label.html) | Role on the host via `ElementInternals`; label/help are shadow spans wrapping slots, wired with `internals.ariaLabelledByElements`. Covers textfield, checkbox, progress bar, combobox, and button |
+| [Host role — light DOM label and help](./demo-light-label.html) | Same host-role components labelled by page-level elements via `host.ariaLabelledByElements` |
 | [Hybrid with toggle](./demo-hybrid.html) | Both patterns in one component; toggle button switches live between slotted and sibling mode |
 | [`referenceTarget` labelling](./demo-reftarget.html) | Same four components wired with `shadowRoot.referenceTarget = 'role'` — no `LabellingController`, no JS wiring; requires a browser flag (instructions on page) |
 | [Form association](./demo-form.html) | `textfield-form`, `checkbox-form`, `combobox-form` — `FieldAssociationController` + `button-form` alongside native equivalents |

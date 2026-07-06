@@ -54,7 +54,7 @@
 
                 <section class="demo-card" aria-labelledby="progressbar-heading">
                     <h2 id="progressbar-heading">Progress bar</h2>
-                    <progressbar-host-refs data-aria-log="progressbar-shadow">
+                    <progressbar-host-refs data-aria-log="progressbar-shadow" value="60">
                         <span slot="label">Upload progress</span>
                         <span slot="help-text"
                             >Label and description are in shadow; role and value live on
@@ -81,6 +81,18 @@
                     <h3>Resolved ARIA references</h3>
                     <pre class="log" data-aria-log="combobox-shadow" aria-live="polite"></pre>
                 </section>
+
+                <section class="demo-card" aria-labelledby="button-heading">
+                    <h2 id="button-heading">Button</h2>
+                    <button-host-refs data-aria-log="button-shadow">
+                        <span slot="label">Save changes</span>
+                        <span slot="help-text"
+                            >Role and accessible name are on the host; Enter and Space activate.</span
+                        >
+                    </button-host-refs>
+                    <h3>Resolved ARIA references</h3>
+                    <pre class="log" data-aria-log="button-shadow" aria-live="polite"></pre>
+                </section>
             </div>
         </main>
 
@@ -90,6 +102,7 @@
             import './checkbox-host-refs.js';
             import './progressbar-host-refs.js';
             import './combobox-shadow-refs.js';
+            import './button-host-refs.js';
 
             renderSupportStatus(document.getElementById('support-status'));
         </script>
