@@ -8,7 +8,9 @@ class ComboboxForm extends HTMLElement {
 
     #internals   = this.attachInternals();
     #labelling   = new LabellingController({ onUpdate: () => this.#updateDebug() });
-    #fieldAssoc  = new FieldAssociationController(this.#internals);
+    #fieldAssoc  = new FieldAssociationController(this.#internals, {
+        onDisabledChange: () => this.#syncDisabled(),
+    });
     #triggerEl   = null;
     #listboxEl   = null;
     #valueEl     = null;
@@ -39,6 +41,12 @@ class ComboboxForm extends HTMLElement {
     get willValidate()      { return this.#fieldAssoc.willValidate; }
     checkValidity()         { return this.#fieldAssoc.checkValidity(); }
     reportValidity()        { return this.#fieldAssoc.reportValidity(); }
+
+    // Cascade disabled from an ancestor <fieldset disabled> or the owning form.
+    formDisabledCallback(disabled) { this.#fieldAssoc.formDisabledCallback(disabled); }
+
+    // Effective disabled = own attribute OR cascaded from form / <fieldset disabled>.
+    get #disabled() { return this.hasAttribute('disabled') || this.#fieldAssoc.formDisabled; }
 
     // On reset: clear selection, remove from FormData
     formResetCallback() {
@@ -145,14 +153,15 @@ class ComboboxForm extends HTMLElement {
         const displayText = opt.textContent.trim();
         const formValue   = opt.getAttribute('value') ?? displayText;
         this.#valueEl.textContent = displayText;
-        this.#fieldAssoc.setValue(this.hasAttribute('disabled') ? null : formValue);
+        this.#fieldAssoc.setValue(this.#disabled ? null : formValue);
         this.#setExpanded(false);
         this.#triggerEl.focus();
     }
 
     #syncDisabled() {
         if (!this.#triggerEl) return;
-        const disabled = this.hasAttribute('disabled');
+        const disabled = this.#disabled;
+        if (disabled && this.#open) this.#setExpanded(false);
         this.#triggerEl.setAttribute('tabindex', disabled ? '-1' : '0');
         this.#triggerEl.setAttribute('aria-disabled', String(disabled));
         const sel = this.#options.find(o => o.getAttribute('aria-selected') === 'true');
@@ -162,7 +171,7 @@ class ComboboxForm extends HTMLElement {
     }
 
     #onKeyDown = event => {
-        if (this.hasAttribute('disabled')) return;
+        if (this.#disabled) return;
         switch (event.key) {
             case 'ArrowDown': event.preventDefault();
                 this.#open ? this.#activateOption(Math.min(this.#activeIndex + 1, this.#options.length - 1)) : this.#setExpanded(true); break;
@@ -177,7 +186,7 @@ class ComboboxForm extends HTMLElement {
     };
 
     #onTriggerClick = event => {
-        if (this.hasAttribute('disabled')) return;
+        if (this.#disabled) return;
         event.stopPropagation();
         this.#triggerEl.focus();
         this.#setExpanded(!this.#open);

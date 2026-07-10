@@ -6,7 +6,9 @@ class CheckboxForm extends HTMLElement {
 
     #internals      = this.attachInternals();
     #labelling      = new LabellingController({ onUpdate: () => this.#updateDebug() });
-    #fieldAssoc     = new FieldAssociationController(this.#internals);
+    #fieldAssoc     = new FieldAssociationController(this.#internals, {
+        onDisabledChange: () => this.#syncDisabled(),
+    });
     #inputEl        = null;
     #defaultChecked = false;
 
@@ -54,6 +56,9 @@ class CheckboxForm extends HTMLElement {
         this.#updateFormValue();
     }
 
+    // Cascade disabled from an ancestor <fieldset disabled> or the owning form.
+    formDisabledCallback(disabled) { this.#fieldAssoc.formDisabledCallback(disabled); }
+
     connectedCallback() {
         this.#defaultChecked = this.hasAttribute('checked');
 
@@ -80,10 +85,13 @@ class CheckboxForm extends HTMLElement {
         this.#labelling.connect(this.shadowRoot);
     }
 
+    // Effective disabled = own attribute OR cascaded from form / <fieldset disabled>.
+    get #disabled() { return this.hasAttribute('disabled') || this.#fieldAssoc.formDisabled; }
+
     // Unchecked or disabled → null (excluded from FormData), matching native checkbox
     #updateFormValue() {
         this.#fieldAssoc.setValue(
-            (this.#inputEl?.checked && !this.hasAttribute('disabled')) ? this.value : null
+            (this.#inputEl?.checked && !this.#disabled) ? this.value : null
         );
     }
 
@@ -93,7 +101,7 @@ class CheckboxForm extends HTMLElement {
     }
 
     #syncDisabled() {
-        if (this.#inputEl) this.#inputEl.disabled = this.hasAttribute('disabled');
+        if (this.#inputEl) this.#inputEl.disabled = this.#disabled;
         this.#updateFormValue();
     }
 
