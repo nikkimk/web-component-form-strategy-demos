@@ -37,6 +37,7 @@ Working demos and reference code for building accessible form fields — textfie
   - [The controllers: shims until Platform-Provided Behaviors ship](#the-controllers-shims-until-platform-provided-behaviors-ship)
     - [`FieldAssociationController`](#fieldassociationcontroller)
     - [`ButtonAssociationController`](#buttonassociationcontroller)
+    - [`RadioGroupController` (proposed)](#radiogroupcontroller-proposed)
   - [When controllers are no longer needed](#when-controllers-are-no-longer-needed)
     - [Migrating from `FieldAssociationController`](#migrating-from-fieldassociationcontroller)
     - [Migrating from `ButtonAssociationController`](#migrating-from-buttonassociationcontroller)
@@ -550,6 +551,7 @@ This repo provides two controllers that encapsulate what must be wired manually 
 |---|---|---|---|
 | `FieldAssociationController` | Field (textfield, checkbox, combobox) | A future field behavior (not yet proposed) | Use today; no near-term replacement |
 | `ButtonAssociationController` | Button | `HTMLSubmitButtonBehavior` | Use today; WHATWG Stage 1, migrate per-component when broadly available |
+| `RadioGroupController` *(proposed)* | Field group (radio group; extensible to segmented buttons, single-select toggle groups) | No platform proposal | **Not yet built** — a composition spec, see below |
 
 #### `FieldAssociationController`
 
@@ -764,6 +766,72 @@ document.getElementById('counter').addEventListener('command', e => {
 });
 </script>
 ```
+
+---
+
+#### `RadioGroupController` (proposed)
+
+> **Status:** proposed, not yet built. This section names the controller and fixes its architecture so radiogroup demos can be built against a settled design — it does not ship one.
+
+A radio group is the first field pattern in this repo whose correctness depends on **coordination between instances**, and nothing in the toolkit above provides that. `FieldAssociationController` makes a single field participate in a form; `LabellingController` and the `referenceTarget`/`ariaLabelledByElements` machinery solve cross-root *naming*. None of them — and none of the combobox wiring — coordinate a set of siblings.
+
+**Individual field architecture does not change.** Each `<my-radio>` keeps `static formAssociated = true`, `attachInternals()`, and its own `FieldAssociationController`. `setValue()` / `formResetCallback()` are untouched. What is new is a *group* controller that owns the behavior between radios.
+
+##### Why this is a form-correctness gap, not just UX
+
+Sharing a `name` across radios does **not** produce native radio-group behavior. `internals.setFormValue()` just adds a `FormData` entry under the resolved name — exactly like checkboxes, multiple instances sharing a name produce multiple independent entries. Nothing in `ElementInternals` enforces mutual exclusion, so without a coordinator it is structurally possible for two radios to each be "checked" and both submit a value under the same name — something a native `<input type="radio">` group cannot do. That is a real submission bug, not a missing nicety.
+
+##### It is a composition, not a new primitive
+
+`RadioGroupController` does not need new low-level machinery. Its five responsibilities map onto controllers that already exist — the three proposed Spectrum Web Components controllers plus this repo's `FieldAssociationController`:
+
+| Responsibility | Provided by | Notes |
+|---|---|---|
+| **Sibling discovery** | [`SelectionController`](https://github.com/adobe/spectrum-web-components/pull/6487) `getItems()` | Container-scoped (host subtree, shadow-inclusive). See architecture decision below. |
+| **Mutual exclusion** | [`SelectionController`](https://github.com/adobe/spectrum-web-components/pull/6487) `mode: 'single'` | Deselects siblings on select; its class doc cites the [radio APG pattern](https://www.w3.org/WAI/ARIA/apg/patterns/radio/). |
+| **Roving tabindex + arrow selection** | [`FocusgroupNavigationController`](https://github.com/adobe/spectrum-web-components/pull/6494) | Real roving focus + arrows/Home/End. **Not** the combobox model — see warning below. |
+| **Coordinated reset** | `SelectionController` (which sibling) + per-radio `FieldAssociationController` (each entry) | Group tracks default-checked; reset drives selection back to it. |
+| **Form value + exclusion in `FormData`** | per-radio `FieldAssociationController` driven by the selection hooks | The crux — see below. |
+| **ARIA** (`role=radiogroup`/`radio`, `aria-checked`) | the components, via `selectItem`/`deselectItem` hooks | Controllers stay ARIA-agnostic by design. |
+
+The [`LiveSelectionController`](https://github.com/adobe/spectrum-web-components/pull/6486) is the sibling of `SelectionController` for items that **own their own** selected state (accordion panels, menu items). A radio group is authoritative over its members, so `SelectionController` (cache-authoritative) is the correct choice; `LiveSelectionController` is the wrong fit here.
+
+##### The crux: wire selection through to `FormData`
+
+The selection controllers enforce exclusion at the *selection-state / ARIA* layer only. To close the correctness gap, the group must route every selection transition into each member's `FieldAssociationController`:
+
+```js
+// Inside <my-radiogroup>, wiring the composed controllers:
+#selection = new SelectionController(this, {
+    getItems: () => this.#radios,          // slotted <my-radio> children
+    mode: 'single',
+    selectItem:   (radio) => radio.select(),   // sets aria-checked + fieldAssoc.setValue(value)
+    deselectItem: (radio) => radio.deselect(), // clears aria-checked + fieldAssoc.setValue(null)
+});
+
+#focus = new FocusgroupNavigationController(this, {
+    getItems: () => this.#radios,
+    direction: 'both',
+    // Selection-follows-focus: arrow moves focus AND selection together (radio model).
+    onActiveItemChange: (radio) => { if (radio) this.#selection.setSelectedItem(radio); },
+});
+```
+
+Each `<my-radio>.select()` / `.deselect()` is the single place that calls `this.#fieldAssoc.setValue(value | null)` — so exactly one radio ever reports a value, and `FormData` can never carry two entries for one group.
+
+##### Architecture decision: container-owns, not name-discovery
+
+The feedback raised two possible shapes for sibling discovery:
+
+1. **Container-owns children** — `<my-radiogroup>` with slotted `<my-radio>` (closer to how combobox owns its options).
+2. **Name-based self-discovery across the tree** — free-standing radios finding siblings by shared `name` (closer to native semantics, but must solve cross-shadow-root discovery — a different, harder problem than the labelling refs this RFC solves).
+
+**Decision: adopt the container model.** All three Spectrum controllers scope discovery to the host subtree via a host-supplied `getItems()` (`SelectionController.getScopedRawItems` filters to the host scope; the focusgroup and live controllers are likewise container-scoped). None provides name-based cross-tree discovery, so choosing these controllers *is* choosing the container shape — and it decides the component's public API: consumers write `<my-radiogroup name="…"><my-radio>…</my-radio></my-radiogroup>`, not free-standing named radios. Name-discovery is deferred as a separate, larger investigation; it is not blocked, just out of scope for the first demo.
+
+##### Two seams to note
+
+- **Interaction model.** Use `FocusgroupNavigationController` (real roving `tabindex`, focus + selection coupled), **not** the combobox's `ariaActiveDescendantElement` wiring. Combobox decouples an active-descendant highlight from focus and commits on Enter/Space; radio couples focus and selection on every arrow press. Reusing the combobox pattern here is the wrong model.
+- **Framework.** The three Spectrum controllers are Lit `ReactiveController`s (`host.addController(this)`); this repo's controllers are framework-agnostic vanilla classes. They compose conceptually, but a demo in this repo would either port the selection/focusgroup controllers to vanilla or adopt a Lit host. That port is the bulk of the (small) net-new work; the design above is unaffected either way.
 
 ---
 
