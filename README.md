@@ -551,7 +551,7 @@ This repo provides two controllers that encapsulate what must be wired manually 
 |---|---|---|---|
 | `FieldAssociationController` | Field (textfield, checkbox, combobox) | A future field behavior (not yet proposed) | Use today; no near-term replacement |
 | `ButtonAssociationController` | Button | `HTMLSubmitButtonBehavior` | Use today; WHATWG Stage 1, migrate per-component when broadly available |
-| `RadioGroupController` *(proposed)* | Field group (radio group; extensible to segmented buttons, single-select toggle groups) | No platform proposal | **Not yet built** — a composition spec, see below |
+| `RadioGroupController` *(proposed)* | Field group (radio group; extensible to segmented buttons, single-select toggle groups) | No platform proposal | Composition spec + working PoC ([`demo-radiogroup.html`](./demo-radiogroup.html)) — see below |
 
 #### `FieldAssociationController`
 
@@ -771,7 +771,7 @@ document.getElementById('counter').addEventListener('command', e => {
 
 #### `RadioGroupController` (proposed)
 
-> **Status:** proposed, not yet built. This section names the controller and fixes its architecture so radiogroup demos can be built against a settled design — it does not ship one.
+> **Status:** proposed. This section names the controller and fixes its architecture; a working proof-of-concept ([`my-radiogroup.js`](./my-radiogroup.js) + [`my-radio.js`](./my-radio.js), demo at [`demo-radiogroup.html`](./demo-radiogroup.html)) wires the composition described below. The controller itself is not yet extracted into a single reusable class — the PoC composes the three controllers inline in `<my-radiogroup>`.
 
 A radio group is the first field pattern in this repo whose correctness depends on **coordination between instances**, and nothing in the toolkit above provides that. `FieldAssociationController` makes a single field participate in a form; `LabellingController` and the `referenceTarget`/`ariaLabelledByElements` machinery solve cross-root *naming*. None of them — and none of the combobox wiring — coordinate a set of siblings.
 
@@ -831,7 +831,7 @@ The feedback raised two possible shapes for sibling discovery:
 ##### Two seams to note
 
 - **Interaction model.** Use `FocusgroupNavigationController` (real roving `tabindex`, focus + selection coupled), **not** the combobox's `ariaActiveDescendantElement` wiring. Combobox decouples an active-descendant highlight from focus and commits on Enter/Space; radio couples focus and selection on every arrow press. Reusing the combobox pattern here is the wrong model.
-- **Framework.** The three Spectrum controllers are Lit `ReactiveController`s (`host.addController(this)`); this repo's controllers are framework-agnostic vanilla classes. They compose conceptually, but a demo in this repo would either port the selection/focusgroup controllers to vanilla or adopt a Lit host. That port is the bulk of the (small) net-new work; the design above is unaffected either way.
+- **Framework.** The three Spectrum controllers are Lit `ReactiveController`s (`host.addController(this)`); this repo's controllers are framework-agnostic vanilla classes. The PoC takes the **Lit-host** route: `<my-radiogroup>` / `<my-radio>` are `LitElement`s (Lit loaded from a CDN, no build step) that consume the controllers as-is. Because the Spectrum controllers import Lit *type-only*, they carry no runtime Lit dependency — they are vendored here as transpiled JS ([`vendor/swc-controllers/`](./vendor/swc-controllers/), TypeScript → ESM, types stripped) and run unmodified against the Lit host. `<my-radio>` still uses this repo's vanilla `FieldAssociationController` for form participation. The design above is unaffected either way.
 
 ---
 

@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>RadioGroupController PoC — coordinated radio group</title>
+        <link rel="stylesheet" href="./page.css" />
+        <style>
+            .cols { display: grid; gap: 1.5rem; grid-template-columns: 1fr 1fr; }
+            @media (max-width: 720px) { .cols { grid-template-columns: 1fr; } }
+
+            fieldset {
+                border: 1px solid #c7d7f5; border-radius: 0.5rem;
+                padding: 1rem 1.25rem; margin: 0;
+            }
+            @media (prefers-color-scheme: dark) { fieldset { border-color: #2d3f6b; } }
+            legend { font-weight: 600; padding: 0 0.5rem; }
+
+            .native-radio-row { display: flex; align-items: center; gap: 0.5rem; padding: 0.25rem; }
+            .native-radio-row input { width: 1.15rem; height: 1.15rem; accent-color: #2680eb; margin: 0; }
+
+            .group-label { font-weight: 600; margin: 0 0 0.5rem; }
+
+            .button-row { display: flex; gap: 0.75rem; margin-block-start: 1.25rem; }
+            .button-row button {
+                padding: 0.5rem 1.25rem; border: none; border-radius: 0.375rem;
+                font: inherit; font-weight: 600; cursor: pointer; background: #2680eb; color: #fff;
+            }
+            .button-row button[type="reset"] { background: transparent; color: #2680eb; border: 1.5px solid #2680eb; }
+
+            .output-card {
+                padding: 0.75rem 1rem; background: #f0f4ff; border: 1px solid #c7d7f5;
+                border-radius: 0.5rem; font-family: monospace; font-size: 0.875rem; margin-block-start: 1rem;
+            }
+            @media (prefers-color-scheme: dark) { .output-card { background: #1a2035; border-color: #2d3f6b; } }
+            .output-card h3 { margin: 0 0 0.5rem; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; color: #5570a0; }
+            @media (prefers-color-scheme: dark) { .output-card h3 { color: #7a9fd4; } }
+            .output-list { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 0.2rem 1rem; }
+            .output-list dt { color: #5570a0; white-space: nowrap; }
+            .output-list dd { margin: 0; }
+            .output-empty { color: #888; font-style: italic; }
+            .note { font-size: 0.875rem; color: #555; border-inline-start: 3px solid #c7d7f5; padding-inline-start: 0.75rem; }
+            @media (prefers-color-scheme: dark) { .note { color: #bbb; border-color: #2d3f6b; } }
+        </style>
+    </head>
+    <body>
+        <main class="page">
+            <p><a href="./index.html">&#8592; All demos</a></p>
+
+            <h1>RadioGroupController PoC</h1>
+            <p class="lead">
+                <code>&lt;my-radiogroup&gt;</code> + <code>&lt;my-radio&gt;</code> compose three
+                controllers &#8212; <code>SelectionController</code> (mutual exclusion),
+                <code>FocusgroupNavigationController</code> (roving tabindex + arrow selection),
+                and a per-radio <code>FieldAssociationController</code> (form value) &#8212; into a
+                coordinated, form-associated radio group. Arrow keys move focus <em>and</em>
+                selection; click or Space selects; exactly one value submits per group.
+            </p>
+            <p class="note">
+                The point to verify: no matter how you interact, each group contributes
+                <strong>exactly one</strong> <code>FormData</code> entry under its shared
+                <code>name</code> &#8212; the mutual-exclusion guarantee a shared <code>name</code>
+                alone does not provide.
+            </p>
+
+            <form id="demo-form" novalidate>
+                <div class="cols">
+
+                    <!-- ── Custom coordinated radio group ─────────────────── -->
+                    <fieldset>
+                        <legend>Custom &#8212; <code>&lt;my-radiogroup&gt;</code></legend>
+
+                        <p class="group-label" id="plan-label">Subscription plan</p>
+                        <my-radiogroup name="plan" aria-labelledby="plan-label">
+                            <my-radio value="free">Free</my-radio>
+                            <my-radio value="pro" checked>Pro (default)</my-radio>
+                            <my-radio value="team">Team</my-radio>
+                            <my-radio value="enterprise" disabled>Enterprise (disabled)</my-radio>
+                        </my-radiogroup>
+
+                        <p class="group-label" id="ship-label" style="margin-top:1.25rem">Shipping speed</p>
+                        <my-radiogroup name="shipping" aria-labelledby="ship-label">
+                            <my-radio value="standard">Standard</my-radio>
+                            <my-radio value="express">Express</my-radio>
+                            <my-radio value="overnight">Overnight</my-radio>
+                        </my-radiogroup>
+                    </fieldset>
+
+                    <!-- ── Native radios for comparison ───────────────────── -->
+                    <fieldset>
+                        <legend>Native &#8212; <code>&lt;input type="radio"&gt;</code></legend>
+
+                        <p class="group-label">Subscription plan</p>
+                        <div class="native-radio-row"><input type="radio" id="n-free" name="native_plan" value="free" /><label for="n-free">Free</label></div>
+                        <div class="native-radio-row"><input type="radio" id="n-pro" name="native_plan" value="pro" checked /><label for="n-pro">Pro (default)</label></div>
+                        <div class="native-radio-row"><input type="radio" id="n-team" name="native_plan" value="team" /><label for="n-team">Team</label></div>
+                        <div class="native-radio-row"><input type="radio" id="n-ent" name="native_plan" value="enterprise" disabled /><label for="n-ent">Enterprise (disabled)</label></div>
+
+                        <p class="group-label" style="margin-top:1.25rem">Shipping speed</p>
+                        <div class="native-radio-row"><input type="radio" id="n-std" name="native_shipping" value="standard" /><label for="n-std">Standard</label></div>
+                        <div class="native-radio-row"><input type="radio" id="n-exp" name="native_shipping" value="express" /><label for="n-exp">Express</label></div>
+                        <div class="native-radio-row"><input type="radio" id="n-ovn" name="native_shipping" value="overnight" /><label for="n-ovn">Overnight</label></div>
+                    </fieldset>
+
+                </div>
+
+                <div class="button-row">
+                    <button type="submit">Submit</button>
+                    <button type="reset">Reset</button>
+                </div>
+            </form>
+
+            <section class="demo-section" aria-labelledby="output-heading">
+                <h2 id="output-heading">FormData on last submit</h2>
+                <div class="output-card">
+                    <h3>Entries</h3>
+                    <p id="no-submit-msg" class="output-empty">No submission yet &#8212; pick options and Submit.</p>
+                    <dl id="submit-output" class="output-list" hidden></dl>
+                </div>
+            </section>
+        </main>
+
+        <script type="module">
+            import './my-radio.js';
+            import './my-radiogroup.js';
+
+            const form        = document.getElementById('demo-form');
+            const noSubmitMsg = document.getElementById('no-submit-msg');
+            const submitOut   = document.getElementById('submit-output');
+
+            form.addEventListener('submit', (event) => {
+                event.preventDefault();
+                const entries = [...new FormData(event.target).entries()];
+                noSubmitMsg.hidden = entries.length > 0;
+                submitOut.hidden   = entries.length === 0;
+                submitOut.innerHTML = entries
+                    .map(([k, v]) => `<dt>${k}</dt><dd>${v === '' ? '<em>(empty)</em>' : v}</dd>`)
+                    .join('');
+            });
+
+            form.addEventListener('reset', () => {
+                noSubmitMsg.hidden = false;
+                submitOut.hidden   = true;
+                submitOut.innerHTML = '';
+            });
+        </script>
+    </body>
+</html>
