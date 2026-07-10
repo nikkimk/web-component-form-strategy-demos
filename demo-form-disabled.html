@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Disabled cascade — fieldset &amp; form</title>
+        <link rel="stylesheet" href="./page.css" />
+        <style>
+            .demo-cols { display: grid; gap: 1.5rem; }
+
+            .group-fields { display: grid; gap: 1.25rem; }
+
+            /* native fieldset (mirrors demo-form.html) */
+            fieldset.native-fieldset {
+                border: 1px solid #c7d7f5;
+                border-radius: 0.5rem;
+                padding: 1rem 1.25rem;
+                margin: 0;
+            }
+            @media (prefers-color-scheme: dark) {
+                fieldset.native-fieldset { border-color: #2d3f6b; }
+            }
+            fieldset.native-fieldset > legend { font-weight: 600; padding: 0 0.5rem; }
+
+            .native-field { display: grid; gap: 0.25rem; max-width: 24rem; }
+            .native-field label { font-weight: 600; }
+            .native-field input[type="text"] {
+                display: block; width: 100%; min-height: 2.5rem;
+                padding: 0.5rem 0.75rem; border: 1px solid #888;
+                border-radius: 0.375rem; background: #fff; font: inherit;
+                box-sizing: border-box;
+            }
+            @media (prefers-color-scheme: dark) {
+                .native-field input { background: #333; border-color: #666; color: #f2f2f2; }
+            }
+
+            .toolbar {
+                display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem;
+                margin-block-end: 0.75rem;
+            }
+            .toolbar label { display: inline-flex; align-items: center; gap: 0.4rem; font-weight: 600; }
+
+            .card-head {
+                display: flex; align-items: baseline; justify-content: space-between;
+                gap: 1rem; margin-block-end: 0.5rem;
+            }
+            .state-pill {
+                font-size: 0.75rem; font-weight: bold; letter-spacing: 0.04em;
+                padding: 0.15rem 0.55rem; border-radius: 999px;
+            }
+            .state-enabled  { background: #dcfce7; color: #166534; }
+            .state-disabled { background: #fee2e2; color: #991b1b; }
+            @media (prefers-color-scheme: dark) {
+                .state-enabled  { background: #1a4731; color: #6ee7b7; }
+                .state-disabled { background: #4c1d1d; color: #fca5a5; }
+            }
+
+            .note {
+                font-size: 0.875rem; color: #555; margin: 0.25rem 0 0;
+                border-inline-start: 3px solid #c7d7f5; padding-inline-start: 0.75rem;
+            }
+            @media (prefers-color-scheme: dark) { .note { color: #bbb; border-color: #2d3f6b; } }
+
+            .button-row {
+                display: flex; flex-wrap: wrap; gap: 0.75rem;
+                align-items: center; margin-block-start: 0.5rem;
+            }
+            .button-row button {
+                display: inline-flex; align-items: center;
+                padding: 0.5rem 1.25rem; border: none; border-radius: 0.375rem;
+                font: inherit; font-size: 0.95rem; font-weight: 600;
+                cursor: pointer; background: #2680eb; color: #fff;
+            }
+            .button-row button[type="reset"] {
+                background: transparent; color: #2680eb; border: 1.5px solid #2680eb;
+            }
+
+            .output-card {
+                padding: 0.75rem 1rem; background: #f0f4ff;
+                border: 1px solid #c7d7f5; border-radius: 0.5rem;
+                font-size: 0.875rem; font-family: monospace; margin-block-start: 1rem;
+            }
+            @media (prefers-color-scheme: dark) {
+                .output-card { background: #1a2035; border-color: #2d3f6b; }
+            }
+            .output-card h3 {
+                margin: 0 0 0.5rem; font-size: 0.75rem;
+                text-transform: uppercase; letter-spacing: 0.05em; color: #5570a0;
+            }
+            @media (prefers-color-scheme: dark) { .output-card h3 { color: #7a9fd4; } }
+            .output-list { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 0.2rem 1rem; }
+            .output-list dt { color: #5570a0; white-space: nowrap; }
+            @media (prefers-color-scheme: dark) { .output-list dt { color: #7a9fd4; } }
+            .output-list dd { margin: 0; word-break: break-all; }
+            .output-empty { color: #888; font-style: italic; }
+        </style>
+    </head>
+    <body>
+        <main class="page">
+            <p><a href="./index.html">&#8592; All demos</a></p>
+
+            <h1>Disabled cascade &#8212; fieldset &amp; form</h1>
+            <p class="lead">
+                A native <code>&lt;fieldset disabled&gt;</code> disables every descendant form
+                control &#8212; including form-associated custom elements &#8212; through the
+                <code>formDisabledCallback(disabled)</code> lifecycle hook the browser invokes.
+                <code>FieldAssociationController</code> now implements that hook, so the cascade
+                reaches the inner control and excludes the field from <code>FormData</code>. The
+                two groups below wire the <em>same</em> field components; only the container
+                differs.
+            </p>
+
+            <form id="demo-form" novalidate>
+                <div class="demo-cols">
+
+                    <!-- ── 1. Native <fieldset> — platform cascade ─────────── -->
+                    <section>
+                        <div class="card-head">
+                            <h2 style="margin:0">1. Native <code>&lt;fieldset&gt;</code></h2>
+                            <span class="state-pill state-enabled" id="native-state">enabled</span>
+                        </div>
+                        <p class="note">
+                            The browser calls <code>formDisabledCallback(true)</code> on each
+                            form-associated descendant automatically. No custom wiring on the
+                            container &#8212; this works purely because the controller now
+                            implements the hook.
+                        </p>
+                        <div class="toolbar">
+                            <label>
+                                <input type="checkbox" id="native-toggle" />
+                                <code>disabled</code> on the <code>&lt;fieldset&gt;</code>
+                            </label>
+                        </div>
+
+                        <fieldset class="native-fieldset" id="native-fieldset">
+                            <legend>Shipping details</legend>
+                            <div class="group-fields">
+                                <textfield-form name="ship_name" value="Ada Lovelace">
+                                    <span slot="label">Full name</span>
+                                </textfield-form>
+
+                                <combobox-form name="ship_country">
+                                    <span slot="label">Country</span>
+                                    <li slot="options" role="option" aria-selected="false" value="uk">United Kingdom</li>
+                                    <li slot="options" role="option" aria-selected="false" value="us">United States</li>
+                                    <li slot="options" role="option" aria-selected="false" value="jp">Japan</li>
+                                </combobox-form>
+
+                                <checkbox-form name="ship_gift" value="yes">
+                                    <span slot="label">This is a gift</span>
+                                </checkbox-form>
+
+                                <div class="native-field">
+                                    <label for="native-note">Delivery note</label>
+                                    <input type="text" id="native-note" name="ship_note" value="Leave at door" />
+                                    <p class="note" style="border:0;padding:0">
+                                        Native <code>&lt;input&gt;</code> &#8212; disabled by the same cascade.
+                                    </p>
+                                </div>
+                            </div>
+                        </fieldset>
+                    </section>
+
+                    <!-- ── 2. Custom <my-fieldset> — replicated cascade ────── -->
+                    <section>
+                        <div class="card-head">
+                            <h2 style="margin:0">2. Custom <code>&lt;my-fieldset&gt;</code></h2>
+                            <span class="state-pill state-enabled" id="custom-state">enabled</span>
+                        </div>
+                        <p class="note">
+                            A custom container gets <strong>no</strong> automatic cascade for its
+                            slotted fields. <code>&lt;my-fieldset&gt;</code> replicates it by
+                            invoking the same <code>formDisabledCallback()</code> hook the browser
+                            would &#8212; the fields route it through
+                            <code>FieldAssociationController</code> identically. The
+                            <code>&lt;legend&gt;</code> names the group structurally (accessible-name
+                            algorithm), independent of the field-labelling machinery.
+                        </p>
+                        <div class="toolbar">
+                            <label>
+                                <input type="checkbox" id="custom-toggle" />
+                                <code>disabled</code> on <code>&lt;my-fieldset&gt;</code>
+                            </label>
+                        </div>
+
+                        <my-fieldset id="custom-fieldset">
+                            <span slot="legend">Billing details</span>
+                            <textfield-form name="bill_name" value="Grace Hopper">
+                                <span slot="label">Full name</span>
+                            </textfield-form>
+
+                            <combobox-form name="bill_country">
+                                <span slot="label">Country</span>
+                                <li slot="options" role="option" aria-selected="false" value="uk">United Kingdom</li>
+                                <li slot="options" role="option" aria-selected="false" value="us">United States</li>
+                                <li slot="options" role="option" aria-selected="false" value="jp">Japan</li>
+                            </combobox-form>
+
+                            <checkbox-form name="bill_paperless" value="yes">
+                                <span slot="label">Paperless billing</span>
+                            </checkbox-form>
+                        </my-fieldset>
+                    </section>
+
+                </div>
+
+                <div class="button-row">
+                    <button type="submit">Submit</button>
+                    <button type="reset">Reset</button>
+                </div>
+            </form>
+
+            <section class="demo-section" aria-labelledby="output-heading">
+                <h2 id="output-heading">FormData on last submit</h2>
+                <div class="output-card">
+                    <h3>Entries</h3>
+                    <p id="no-submit-msg" class="output-empty">
+                        No submission yet &#8212; toggle a group disabled, then Submit to see which
+                        fields drop out of <code>FormData</code>.
+                    </p>
+                    <dl id="submit-output" class="output-list" hidden></dl>
+                </div>
+            </section>
+        </main>
+
+        <script type="module">
+            import './textfield-form.js';
+            import './checkbox-form.js';
+            import './combobox-form.js';
+            import './my-fieldset.js';
+
+            const form          = document.getElementById('demo-form');
+            const nativeFieldset = document.getElementById('native-fieldset');
+            const customFieldset = document.getElementById('custom-fieldset');
+            const nativeToggle  = document.getElementById('native-toggle');
+            const customToggle  = document.getElementById('custom-toggle');
+            const nativeState   = document.getElementById('native-state');
+            const customState   = document.getElementById('custom-state');
+            const noSubmitMsg   = document.getElementById('no-submit-msg');
+            const submitOut     = document.getElementById('submit-output');
+
+            function setState(pill, disabled) {
+                pill.textContent = disabled ? 'disabled' : 'enabled';
+                pill.className = `state-pill ${disabled ? 'state-disabled' : 'state-enabled'}`;
+            }
+
+            nativeToggle.addEventListener('change', () => {
+                nativeFieldset.disabled = nativeToggle.checked;
+                setState(nativeState, nativeToggle.checked);
+            });
+
+            customToggle.addEventListener('change', () => {
+                customFieldset.disabled = customToggle.checked;
+                setState(customState, customToggle.checked);
+            });
+
+            form.addEventListener('submit', event => {
+                event.preventDefault();
+                const entries = [...new FormData(event.target).entries()];
+                noSubmitMsg.hidden = entries.length > 0;
+                submitOut.hidden   = entries.length === 0;
+                submitOut.innerHTML = entries
+                    .map(([k, v]) => `<dt>${k}</dt><dd>${v === '' ? '<em>(empty)</em>' : v}</dd>`)
+                    .join('');
+            });
+
+            form.addEventListener('reset', () => {
+                nativeToggle.checked = customToggle.checked = false;
+                nativeFieldset.disabled = customFieldset.disabled = false;
+                setState(nativeState, false);
+                setState(customState, false);
+                noSubmitMsg.hidden = false;
+                submitOut.hidden   = true;
+                submitOut.innerHTML = '';
+            });
+        </script>
+    </body>
+</html>

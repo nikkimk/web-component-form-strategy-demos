@@ -12,6 +12,7 @@ Working demos and reference code for building accessible form fields — textfie
   - [Place roles in the shadow DOM](#place-roles-in-the-shadow-dom)
   - [Why not on the host?](#why-not-on-the-host)
 - [Labelling strategy](#labelling-strategy)
+  - [Group naming vs field naming](#group-naming-vs-field-naming)
   - [1. Shadow DOM slots (default)](#1-shadow-dom-slots-default)
   - [2. Light DOM siblings via `labelledby` / `describedby` properties](#2-light-dom-siblings-via-labelledby--describedby-properties)
   - [Combining both sources for description](#combining-both-sources-for-description)
@@ -134,6 +135,14 @@ A standalone form field can be labeled with a slotted `<span slot="label">`. Tha
 | Both present simultaneously | Both sources are merged; shadow description span comes first |
 
 Never use an `aria-labelledby` attribute to point at a light DOM `id` from inside a shadow root. ID references (IDREFs — where an attribute value is an element's `id`) do not cross shadow root boundaries; the browser will not find the target.
+
+### Group naming vs field naming
+
+Everything in this section — and the RFC as a whole — is about **field naming**: getting an accessible name onto an individual control whose role lives in a shadow root. That is hard for exactly one reason: the IDREF-based attributes that carry names (`aria-labelledby`) don't resolve across the shadow boundary, so the name has to be wired with cross-root element references instead. **Cross-root IDREF resolution is this RFC's whole subject.**
+
+**Group naming is a different mechanism, and none of the above applies to it.** A `<fieldset>`'s `<legend>` names the group it contains through the browser's [accessible-name algorithm](https://www.w3.org/TR/accname-1.2/) as a *structural* relationship — the legend labels the group because of where it sits in the tree, not because an IDREF has to be resolved. There is no shadow boundary to cross, so there is nothing to wire: native `<fieldset>`/`<legend>` wrapped around your custom-element hosts in the light DOM names the group correctly **today, unmodified**.
+
+The practical rule: **don't reach for the field-naming tooling — `aria-labelledby` / `ariaLabelledByElements`, the [`LabellingController`](#the-labellingcontroller) — to name a group.** That tooling exists to solve cross-root IDREF resolution, which a group legend never triggers. If you want an encapsulated equivalent of `<fieldset>`, [`<my-fieldset>`](./my-fieldset.js) exposes a shadow-DOM `<slot name="legend">`; the projected legend still names the group structurally through the flattened tree — again, no IDREF wiring involved.
 
 ### 1. Shadow DOM slots (default)
 
@@ -552,8 +561,41 @@ The host element must still declare `static formAssociated = true` and call `att
 
 - **`setValue(val)`** — Calls `internals.setFormValue(val)`. Pass `null` to exclude the field from `FormData` (unchecked checkbox, disabled field, unselected combobox).
 - **`defaultValue`** — Get/set the value the field restores to on `formResetCallback`. Populated from the `value` attribute.
+- **`formDisabledCallback(disabled)` + `formDisabled`** — Implements the disabled cascade. The host delegates its `formDisabledCallback(disabled)` lifecycle hook here; the controller records the state (readable via the `formDisabled` getter) and fires the `onDisabledChange` option so the host re-syncs. See [Disabled cascade](#disabled-cascade-fieldset-disabled--form-disabling) below.
 - **`form`, `validity`, `validationMessage`, `willValidate`** — Pass-through getters.
 - **`checkValidity()` / `reportValidity()`** — Pass-through methods.
+
+##### Disabled cascade (`<fieldset disabled>` / form disabling)
+
+A native `<fieldset disabled>` (or a disabled owning form) disables **every** descendant form control. For custom elements the browser delivers this through the [`formDisabledCallback(disabled)`](https://developer.mozilla.org/en-US/docs/Web/API/Web_components/Using_custom_elements#custom_element_reactions) lifecycle reaction — a standard, broadly-supported custom-elements API. It is **not** a Platform-Provided Behavior and there is nothing waiting on a spec; the browser invokes it today. A form-associated custom element that never implements the callback silently ignores an ancestor `<fieldset disabled>`.
+
+`FieldAssociationController` implements the callback so wrapping a field in `<fieldset disabled>` "just works": the inner control is disabled and the field is dropped from `FormData`, matching native controls. Two pieces of wiring on the host:
+
+```js
+#fieldAssoc = new FieldAssociationController(this.#internals, {
+    // Re-run the component's disabled sync when the cascade flips.
+    onDisabledChange: () => this.#syncDisabled(),
+});
+
+// The platform invokes this on the element; forward it to the controller.
+formDisabledCallback(disabled) { this.#fieldAssoc.formDisabledCallback(disabled); }
+```
+
+The component then computes its **effective** disabled state as its own attribute OR the cascaded state — never reading the `disabled` attribute alone:
+
+```js
+#syncDisabled() {
+    const disabled = this.hasAttribute('disabled') || this.#fieldAssoc.formDisabled;
+    if (this.#inputEl) this.#inputEl.disabled = disabled;
+    this.#fieldAssoc.setValue(disabled ? null : (this.#inputEl?.value ?? ''));
+}
+```
+
+**Custom fieldsets do not get this for free.** The platform cascade is native-`<fieldset>`-only; a custom container's *slotted* fields are not DOM descendants of any shadow `<fieldset>`, so the browser never calls their `formDisabledCallback`. A styled `<my-fieldset>` must replicate it by invoking the same hook on its form-associated descendants — see [`my-fieldset.js`](./my-fieldset.js) and the [disabled-cascade demo](./demo-form-disabled.html), which wire an identical field set behind a native `<fieldset>` and a custom `<my-fieldset>`.
+
+> **`<my-fieldset>` is a deliberate component surface, not an implicit gap.** Native `<fieldset>`/`<legend>` around these custom-element hosts works today, unmodified, and is the sanctioned pattern when you just need grouping and legend naming. `<my-fieldset>` exists here to demonstrate the encapsulated (shadow-DOM legend slot) equivalent and to show that the manual cascade routes through the *same* `FieldAssociationController` entry point — adopt it only when you want that encapsulation, and own the extra surface consciously.
+
+> Naming the group itself (via `<legend>` or `<my-fieldset>`'s legend slot) is a separate, structural mechanism — not the cross-root IDREF problem this RFC solves. See [Group naming vs field naming](#group-naming-vs-field-naming).
 
 **Usage example:**
 
@@ -563,7 +605,9 @@ import { FieldAssociationController } from './field-association-controller.js';
 class MyTextfield extends HTMLElement {
     static formAssociated = true;
     #internals  = this.attachInternals();
-    #fieldAssoc = new FieldAssociationController(this.#internals);
+    #fieldAssoc = new FieldAssociationController(this.#internals, {
+        onDisabledChange: () => this.#syncDisabled(),
+    });
     #inputEl    = null;
 
     static get observedAttributes() {
@@ -593,6 +637,9 @@ class MyTextfield extends HTMLElement {
 
     formResetCallback() { this.value = this.#fieldAssoc.defaultValue; }
 
+    // Delegate the platform's disabled cascade to the controller.
+    formDisabledCallback(disabled) { this.#fieldAssoc.formDisabledCallback(disabled); }
+
     connectedCallback() {
         this.shadowRoot.innerHTML = `/* shadow template */`;
         this.#inputEl = this.shadowRoot.querySelector('#role');
@@ -603,10 +650,10 @@ class MyTextfield extends HTMLElement {
     }
 
     #syncDisabled() {
-        if (this.#inputEl) this.#inputEl.disabled = this.hasAttribute('disabled');
-        this.#fieldAssoc.setValue(
-            this.hasAttribute('disabled') ? null : (this.#inputEl?.value ?? '')
-        );
+        // Effective disabled = own attribute OR cascaded from form / <fieldset disabled>.
+        const disabled = this.hasAttribute('disabled') || this.#fieldAssoc.formDisabled;
+        if (this.#inputEl) this.#inputEl.disabled = disabled;
+        this.#fieldAssoc.setValue(disabled ? null : (this.#inputEl?.value ?? ''));
     }
 }
 ```
@@ -870,17 +917,21 @@ Or wire the label from an external element:
 
 10. **For form-associated fields, keep `static formAssociated = true` and `attachInternals()` on the element class.** Pass the resulting `ElementInternals` to `FieldAssociationController`. Call `fieldAssoc.setValue(null)` for disabled fields and unchecked checkboxes so they are excluded from `FormData`.
 
-11. **For form-associated buttons, use `ButtonAssociationController`.** It wires keyboard activation, ARIA role, focusability, and `commandfor`/`command` dispatch as a shim until `HTMLSubmitButtonBehavior` ships broadly. Keep the form submit/reset logic in a `click` listener on the host (`internals.form?.requestSubmit()` / `internals.form?.reset()`) — the controller does not own that path.
+11. **Implement `formDisabledCallback(disabled)` and delegate it to `FieldAssociationController`.** The browser invokes this lifecycle hook when an ancestor `<fieldset disabled>` (or the owning form) disables the field — a standard custom-elements API, not a Platform-Provided Behavior. Forward it (`formDisabledCallback(disabled) { this.#fieldAssoc.formDisabledCallback(disabled); }`), pass `onDisabledChange` to the controller, and compute effective disabled as `this.hasAttribute('disabled') || this.#fieldAssoc.formDisabled` — never the attribute alone. Without this, `<fieldset disabled>` has no effect on the field. See [Disabled cascade](#disabled-cascade-fieldset-disabled--form-disabling).
 
-12. **Prefer slotted labels for standalone components; use `labelledby`/`describedby` properties for contextual placement.** If a field will appear inside a data grid, a multi-section form, or anywhere the surrounding structure already provides a label (table headers, section headings, shared footnotes), wire it through the `labelledby`/`describedby` properties rather than requiring consumers to duplicate that text in a slot. Both sources can be active simultaneously — the controller merges them.
+12. **For form-associated buttons, use `ButtonAssociationController`.** It wires keyboard activation, ARIA role, focusability, and `commandfor`/`command` dispatch as a shim until `HTMLSubmitButtonBehavior` ships broadly. Keep the form submit/reset logic in a `click` listener on the host (`internals.form?.requestSubmit()` / `internals.form?.reset()`) — the controller does not own that path.
 
-13. **For combobox:** put `role="listbox"` in the shadow DOM and reference it with `aria-controls` by same-root ID attribute. For the active option — which lives in the light DOM — use `ariaActiveDescendantElement` (cross-root element ref). Fall back to assigning a stable `id` and using `aria-activedescendant` attribute if the property is unavailable.
+13. **Prefer slotted labels for standalone components; use `labelledby`/`describedby` properties for contextual placement.** If a field will appear inside a data grid, a multi-section form, or anywhere the surrounding structure already provides a label (table headers, section headings, shared footnotes), wire it through the `labelledby`/`describedby` properties rather than requiring consumers to duplicate that text in a slot. Both sources can be active simultaneously — the controller merges them.
 
-14. **Re-check `describedby` + slot interactions.** The controller automatically merges both when both are present. If your component has custom re-wiring logic, ensure it follows the same merge pattern rather than treating the two sources as mutually exclusive.
+14. **For combobox:** put `role="listbox"` in the shadow DOM and reference it with `aria-controls` by same-root ID attribute. For the active option — which lives in the light DOM — use `ariaActiveDescendantElement` (cross-root element ref). Fall back to assigning a stable `id` and using `aria-activedescendant` attribute if the property is unavailable.
 
-15. **Exclude known axe-core false positives at the story level** — not globally. Include a `// reason:` comment and upstream issue link. Remove exclusions as Deque ships fixes.
+15. **Re-check `describedby` + slot interactions.** The controller automatically merges both when both are present. If your component has custom re-wiring logic, ensure it follows the same merge pattern rather than treating the two sources as mutually exclusive.
 
-16. **Test with a screen reader.** Verify that the accessible name and description appear in the accessibility tree for every labelling mode the component supports. Axe-core is supplementary for these patterns; screen reader testing is authoritative.
+16. **Exclude known axe-core false positives at the story level** — not globally. Include a `// reason:` comment and upstream issue link. Remove exclusions as Deque ships fixes.
+
+17. **Test with a screen reader.** Verify that the accessible name and description appear in the accessibility tree for every labelling mode the component supports. Axe-core is supplementary for these patterns; screen reader testing is authoritative.
+
+18. **Group fields with native `<fieldset>`/`<legend>` unless you specifically need encapsulation.** Legend naming is a structural browser mechanism (accessible-name algorithm) and works on custom-element hosts in the light DOM today, unmodified — do not route it through the `LabellingController`. Reach for a custom `<my-fieldset>` (shadow-DOM legend slot) only when you want the encapsulated equivalent; it must then replicate the disabled cascade itself by invoking `formDisabledCallback()` on its form-associated descendants (see [`my-fieldset.js`](./my-fieldset.js)). The native platform cascade does **not** reach a custom container's slotted fields.
 
 ---
 
@@ -972,7 +1023,9 @@ import { FieldAssociationController } from './field-association-controller.js';
 class MyTextfield extends HTMLElement {
     static formAssociated = true;            // must stay on the element class
     #internals  = this.attachInternals();    // must stay on the element class
-    #fieldAssoc = new FieldAssociationController(this.#internals);
+    #fieldAssoc = new FieldAssociationController(this.#internals, {
+        onDisabledChange: () => this.#syncDisabled(),
+    });
 
     // ... existing labelling setup ...
 
@@ -984,6 +1037,9 @@ class MyTextfield extends HTMLElement {
     reportValidity()        { return this.#fieldAssoc.reportValidity(); }
 
     formResetCallback() { this.value = this.#fieldAssoc.defaultValue; }
+
+    // Cascade disabled from an ancestor <fieldset disabled> or the owning form.
+    formDisabledCallback(disabled) { this.#fieldAssoc.formDisabledCallback(disabled); }
 
     connectedCallback() {
         // ... shadow template setup ...

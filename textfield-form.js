@@ -6,7 +6,9 @@ class TextfieldForm extends HTMLElement {
 
     #internals  = this.attachInternals();
     #labelling  = new LabellingController({ onUpdate: () => this.#updateDebug() });
-    #fieldAssoc = new FieldAssociationController(this.#internals);
+    #fieldAssoc = new FieldAssociationController(this.#internals, {
+        onDisabledChange: () => this.#syncDisabled(),
+    });
     #inputEl    = null;
 
     constructor() { super(); this.attachShadow({ mode: 'open', delegatesFocus: true }); }
@@ -46,6 +48,9 @@ class TextfieldForm extends HTMLElement {
 
     formResetCallback() { this.value = this.#fieldAssoc.defaultValue; }
 
+    // Cascade disabled from an ancestor <fieldset disabled> or the owning form.
+    formDisabledCallback(disabled) { this.#fieldAssoc.formDisabledCallback(disabled); }
+
     connectedCallback() {
         this.shadowRoot.innerHTML = `
             <link rel="stylesheet" href="./styles.css" />
@@ -75,8 +80,10 @@ class TextfieldForm extends HTMLElement {
     }
 
     #syncDisabled() {
-        if (this.#inputEl) this.#inputEl.disabled = this.hasAttribute('disabled');
-        this.#fieldAssoc.setValue(this.hasAttribute('disabled') ? null : (this.#inputEl?.value ?? ''));
+        // Effective disabled = own attribute OR cascaded from form / <fieldset disabled>.
+        const disabled = this.hasAttribute('disabled') || this.#fieldAssoc.formDisabled;
+        if (this.#inputEl) this.#inputEl.disabled = disabled;
+        this.#fieldAssoc.setValue(disabled ? null : (this.#inputEl?.value ?? ''));
     }
 
     #syncRequired() {

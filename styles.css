@@ -44,6 +44,11 @@
     }
 }
 
+.combobox-trigger[aria-disabled='true'] {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
 .combobox-value {
     flex: 1;
     text-align: left;
@@ -360,6 +365,35 @@
 
 @media (prefers-color-scheme: dark) {
     .field-help-standalone { color: #aaa; }
+}
+
+/* ── Custom fieldset (<my-fieldset>) ────────────────────────────────────── */
+.my-fieldset {
+    border: 1px solid #c7d7f5;
+    border-radius: 0.5rem;
+    padding: 1rem 1.25rem;
+    margin: 0;
+    min-inline-size: 0; /* allow the group to shrink like any block */
+}
+
+@media (prefers-color-scheme: dark) {
+    .my-fieldset { border-color: #2d3f6b; }
+}
+
+.my-fieldset-legend {
+    font-weight: 600;
+    padding: 0 0.5rem;
+}
+
+.my-fieldset-body {
+    display: grid;
+    gap: 1.25rem;
+}
+
+/* Grey the whole group when disabled — opacity applies to the flattened tree,
+   including the slotted fields rendered at the default slot. */
+:host([disabled]) .my-fieldset {
+    opacity: 0.6;
 }
 
 /* ── Button component ───────────────────────────────────────────────────── */
