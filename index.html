@@ -111,18 +111,21 @@
             </section>
 
             <section class="demo-section" aria-labelledby="radiogroup-heading">
-                <h2 id="radiogroup-heading">Coordinated radio group (<code>RadioGroupController</code> PoC)</h2>
+                <h2 id="radiogroup-heading">Coordinated radio group (<code>RadioGroupController</code>)</h2>
                 <p>
-                    <code>&lt;my-radiogroup&gt;</code> + <code>&lt;my-radio&gt;</code> compose
+                    <code>RadioGroupController</code> composes
                     <code>SelectionController</code> (mutual exclusion),
                     <code>FocusgroupNavigationController</code> (roving tabindex + arrow
-                    selection), and a per-radio <code>FieldAssociationController</code> (form
-                    value) into a form-associated radio group where exactly one value submits
-                    per group. See the <code>RadioGroupController (proposed)</code> section of the
-                    README for the composition spec.
+                    selection), and <code>SlotAttributePropagationController</code> (name
+                    propagation), driving each radio's own
+                    <code>FieldAssociationController</code> so exactly one value submits per
+                    group. The demo also includes a side-by-side experiment swapping in
+                    <code>LiveSelectionController</code> — see the
+                    <code>RadioGroupController</code> section of the README for the composition
+                    and the experiment's findings.
                 </p>
                 <ul class="nav-list">
-                    <li><a href="./demo-radiogroup.html">Coordinated radio group &#8212; <code>&lt;my-radiogroup&gt;</code> / <code>&lt;my-radio&gt;</code></a></li>
+                    <li><a href="./demo-radiogroup.html">Coordinated radio group &#8212; <code>&lt;my-radiogroup&gt;</code> / <code>&lt;my-radio&gt;</code>, plus the <code>LiveSelectionController</code> experiment</a></li>
                 </ul>
             </section>
 
