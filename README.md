@@ -37,7 +37,9 @@ Working demos and reference code for building accessible form fields — textfie
   - [The controllers: shims until Platform-Provided Behaviors ship](#the-controllers-shims-until-platform-provided-behaviors-ship)
     - [`FieldAssociationController`](#fieldassociationcontroller)
     - [`ButtonAssociationController`](#buttonassociationcontroller)
-    - [`RadioGroupController` (proposed)](#radiogroupcontroller-proposed)
+    - [`RadioGroupController`](#radiogroupcontroller)
+      - [Experiment: swapping in `LiveSelectionController`](#experiment-swapping-in-liveselectioncontroller)
+      - [On "`SimpleSelectionController`"](#on-simpleselectioncontroller)
   - [When controllers are no longer needed](#when-controllers-are-no-longer-needed)
     - [Migrating from `FieldAssociationController`](#migrating-from-fieldassociationcontroller)
     - [Migrating from `ButtonAssociationController`](#migrating-from-buttonassociationcontroller)
@@ -545,13 +547,13 @@ This involves `ElementInternals.commandForElement`, `ElementInternals.command`, 
 
 ### The controllers: shims until Platform-Provided Behaviors ship
 
-This repo provides two controllers that encapsulate what must be wired manually today. Both are interim patterns with clear exit paths.
+This repo provides controllers that encapsulate what must be wired manually today. All are interim patterns with clear exit paths, except `RadioGroupController`, which is a composition of other controllers rather than an `ElementInternals` shim.
 
 | Controller | Component type | Superseded by | Status |
 |---|---|---|---|
 | `FieldAssociationController` | Field (textfield, checkbox, combobox) | A future field behavior (not yet proposed) | Use today; no near-term replacement |
 | `ButtonAssociationController` | Button | `HTMLSubmitButtonBehavior` | Use today; WHATWG Stage 1, migrate per-component when broadly available |
-| `RadioGroupController` *(proposed)* | Field group (radio group; extensible to segmented buttons, single-select toggle groups) | No platform proposal | Composition spec + working PoC ([`demo-radiogroup.html`](./demo-radiogroup.html)) — see below |
+| `RadioGroupController` | Field group (radio group; extensible to segmented buttons, single-select toggle groups) | No platform proposal | Extracted, working implementation ([`radio-group-controller.js`](./radio-group-controller.js), demo at [`demo-radiogroup.html`](./demo-radiogroup.html)) — see below |
 
 #### `FieldAssociationController`
 
@@ -769,9 +771,9 @@ document.getElementById('counter').addEventListener('command', e => {
 
 ---
 
-#### `RadioGroupController` (proposed)
+#### `RadioGroupController`
 
-> **Status:** proposed. This section names the controller and fixes its architecture; a working proof-of-concept ([`my-radiogroup.js`](./my-radiogroup.js) + [`my-radio.js`](./my-radio.js), demo at [`demo-radiogroup.html`](./demo-radiogroup.html)) wires the composition described below. The controller itself is not yet extracted into a single reusable class — the PoC composes the three controllers inline in `<my-radiogroup>`.
+> **Status:** extracted and implemented. [`radio-group-controller.js`](./radio-group-controller.js) is the single reusable class described below; [`my-radiogroup.js`](./my-radiogroup.js) + [`my-radio.js`](./my-radio.js) is a thin host that consumes it (demo at [`demo-radiogroup.html`](./demo-radiogroup.html)). An earlier revision of this section left the controller un-extracted, composed inline in `<my-radiogroup>` — that inline composition has since been pulled out so any Lit host can reuse it without copying the wiring.
 
 A radio group is the first field pattern in this repo whose correctness depends on **coordination between instances**, and nothing in the toolkit above provides that. `FieldAssociationController` makes a single field participate in a form; `LabellingController` and the `referenceTarget`/`ariaLabelledByElements` machinery solve cross-root *naming*. None of them — and none of the combobox wiring — coordinate a set of siblings.
 
@@ -783,37 +785,42 @@ Sharing a `name` across radios does **not** produce native radio-group behavior.
 
 ##### It is a composition, not a new primitive
 
-`RadioGroupController` does not need new low-level machinery. Its five responsibilities map onto controllers that already exist — the three proposed Spectrum Web Components controllers plus this repo's `FieldAssociationController`:
+`RadioGroupController` does not need new low-level machinery. Its responsibilities map onto controllers that already exist — three Spectrum Web Components controllers plus this repo's `FieldAssociationController`:
 
 | Responsibility | Provided by | Notes |
 |---|---|---|
 | **Sibling discovery** | [`SelectionController`](https://github.com/adobe/spectrum-web-components/pull/6487) `getItems()` | Container-scoped (host subtree, shadow-inclusive). See architecture decision below. |
 | **Mutual exclusion** | [`SelectionController`](https://github.com/adobe/spectrum-web-components/pull/6487) `mode: 'single'` | Deselects siblings on select; its class doc cites the [radio APG pattern](https://www.w3.org/WAI/ARIA/apg/patterns/radio/). |
 | **Roving tabindex + arrow selection** | [`FocusgroupNavigationController`](https://github.com/adobe/spectrum-web-components/pull/6494) | Real roving focus + arrows/Home/End. **Not** the combobox model — see warning below. |
+| **`name` propagation to slotted radios** | [`SlotAttributePropagationController`](https://github.com/adobe/spectrum-web-components/tree/main/2nd-gen/packages/core/controllers/slot-attribute-propagation) | Replaces a hand-rolled `slotchange` → `setAttribute('name', …)` loop; re-propagates automatically whenever the group's `name` changes, and on demand via `.propagate()` for structural slot changes. |
 | **Coordinated reset** | `SelectionController` (which sibling) + per-radio `FieldAssociationController` (each entry) | Group tracks default-checked; reset drives selection back to it. |
 | **Form value + exclusion in `FormData`** | per-radio `FieldAssociationController` driven by the selection hooks | The crux — see below. |
 | **ARIA** (`role=radiogroup`/`radio`, `aria-checked`) | the components, via `selectItem`/`deselectItem` hooks | Controllers stay ARIA-agnostic by design. |
-
-The [`LiveSelectionController`](https://github.com/adobe/spectrum-web-components/pull/6486) is the sibling of `SelectionController` for items that **own their own** selected state (accordion panels, menu items). A radio group is authoritative over its members, so `SelectionController` (cache-authoritative) is the correct choice; `LiveSelectionController` is the wrong fit here.
 
 ##### The crux: wire selection through to `FormData`
 
 The selection controllers enforce exclusion at the *selection-state / ARIA* layer only. To close the correctness gap, the group must route every selection transition into each member's `FieldAssociationController`:
 
 ```js
-// Inside <my-radiogroup>, wiring the composed controllers:
-#selection = new SelectionController(this, {
-    getItems: () => this.#radios,          // slotted <my-radio> children
+// Inside RadioGroupController, wiring the composed controllers:
+#selection = new SelectionController(host, {
+    getItems: options.getItems,          // slotted <my-radio> children
     mode: 'single',
+    keydownActivation: true,             // Enter / Space selects the focused radio
     selectItem:   (radio) => radio.select(),   // sets aria-checked + fieldAssoc.setValue(value)
     deselectItem: (radio) => radio.deselect(), // clears aria-checked + fieldAssoc.setValue(null)
+    onSelectionChange: ({ selectedItems }) => onValueChange(selectedItems[0]?.value ?? ''),
 });
 
-#focus = new FocusgroupNavigationController(this, {
-    getItems: () => this.#radios,
-    direction: 'both',
-    // Selection-follows-focus: arrow moves focus AND selection together (radio model).
-    onActiveItemChange: (radio) => { if (radio) this.#selection.setSelectedItem(radio); },
+#focus = new FocusgroupNavigationController(host, {
+    getItems: options.getItems,
+    direction: 'vertical',
+});
+// Selection-follows-focus: arrow moves focus AND selection together (radio model),
+// wired via the focusgroup's active-change event, filtered to keyboard-sourced moves only.
+host.addEventListener(focusgroupNavigationActiveChange, (event) => {
+    const { activeElement, source } = event.detail;
+    if (activeElement && source === 'keyboard') this.#selection.setSelectedItem(activeElement);
 });
 ```
 
@@ -831,7 +838,27 @@ The feedback raised two possible shapes for sibling discovery:
 ##### Two seams to note
 
 - **Interaction model.** Use `FocusgroupNavigationController` (real roving `tabindex`, focus + selection coupled), **not** the combobox's `ariaActiveDescendantElement` wiring. Combobox decouples an active-descendant highlight from focus and commits on Enter/Space; radio couples focus and selection on every arrow press. Reusing the combobox pattern here is the wrong model.
-- **Framework.** The three Spectrum controllers are Lit `ReactiveController`s (`host.addController(this)`); this repo's controllers are framework-agnostic vanilla classes. The PoC takes the **Lit-host** route: `<my-radiogroup>` / `<my-radio>` are `LitElement`s (Lit loaded from a CDN, no build step) that consume the controllers as-is. Because the Spectrum controllers import Lit *type-only*, they carry no runtime Lit dependency — they are vendored here as transpiled JS ([`vendor/swc-controllers/`](./vendor/swc-controllers/), TypeScript → ESM, types stripped) and run unmodified against the Lit host. `<my-radio>` still uses this repo's vanilla `FieldAssociationController` for form participation. The design above is unaffected either way.
+- **Framework.** The Spectrum controllers are Lit `ReactiveController`s (`host.addController(this)`); this repo's controllers (`FieldAssociationController`, `LabellingController`) are framework-agnostic vanilla classes. `RadioGroupController` itself takes the **Lit-host** route: `<my-radiogroup>` / `<my-radio>` are `LitElement`s (Lit loaded from a CDN, no build step) that consume the controllers as-is. Because the Spectrum controllers import Lit *type-only*, they carry no runtime Lit dependency — they are vendored here as transpiled JS ([`vendor/swc-controllers/`](./vendor/swc-controllers/), TypeScript → ESM, types stripped) and run unmodified against the Lit host. `<my-radio>` still uses this repo's vanilla `FieldAssociationController` for form participation. The design above is unaffected either way.
+
+##### Experiment: swapping in `LiveSelectionController`
+
+[`LiveSelectionController`](https://github.com/adobe/spectrum-web-components/tree/main/2nd-gen/packages/core/controllers/live-selection-controller) is `SelectionController`'s sibling, already merged to `main` (`SelectionController` itself is still an open PR — [#6487](https://github.com/adobe/spectrum-web-components/pull/6487)). It's a plausible-looking swap: same package, same "manages a group's selection" job description. To find out whether it actually works here rather than assume, it was vendored ([`vendor/swc-controllers/live-selection-controller.js`](./vendor/swc-controllers/live-selection-controller.js)) and wired into a parallel component pair — [`my-radiogroup-live.js`](./my-radiogroup-live.js) + [`my-radio-live.js`](./my-radio-live.js) — exercised side by side with the recommended pair in the third column of [`demo-radiogroup.html`](./demo-radiogroup.html), and driven end-to-end with headless-browser tests (click, keyboard arrow selection-follows-focus, a disabled radio, form submit, form reset).
+
+**Verdict: it can be made to work, but it's the wrong tool, and the swap is not recommended.**
+
+`LiveSelectionController`'s own doc comment says exactly when to reach for it: items that **own their own** selected state (an accordion panel with its own `open` property, a menu item with its own `selected` state), where "the host does not need to cache or confirm selection centrally." It explicitly calls out the opposite case — "for patterns where the host is the single source of truth for selection … a cache-authoritative controller is a better fit" — and a radio group's `value` property is precisely that: the group, not any one radio, is authoritative over which value is selected. `SelectionController` is that cache-authoritative controller; `LiveSelectionController` is built for the other shape.
+
+Making the swap work in practice confirmed that mismatch concretely, in three ways:
+
+1. **No centralized activation.** `LiveSelectionController` never handles `click` or `keydown` — it only reacts *after* an item has already selected itself and dispatched an event. `SelectionController` centralizes hit-testing and Enter/Space handling once, for the whole group; with `LiveSelectionController`, that logic (plus the disabled-radio eligibility check `SelectionController.isSelectableItem` provides for free) has to be duplicated into every `<my-radio-live>` instance. Net code is larger, not smaller — compare `my-radio.js` to `my-radio-live.js`.
+2. **No selection query API.** There is no `getSelectedItems()` / `isSelected()`. `my-radiogroup-live.js` has to re-derive its `value` property by scanning `this.#radios` for `.checked` after every change, instead of asking the controller — more DOM reads on a path that used to be a cache lookup.
+3. **A confirmed transient double-selected window.** `LiveSelectionController` defers its sibling-deselect by one `queueMicrotask` (so a cancelable toggle event has time to run `preventDefault()` first). A headless-browser probe called `radio.select()` directly and read every sibling's `checked` state synchronously in the same task: **both** the newly selected radio and the previously selected one read `checked === true` until the queued microtask ran; only after that microtask turn did exactly one remain checked. `SelectionController`'s `applyMutators()` walks every item and calls `selectItem`/`deselectItem` synchronously inside the same call — the same probe against the recommended `<my-radiogroup>` never observed more than one checked radio at any point. In this repo's demo the window is invisible in practice (a `submit` handler always runs after the microtask queue drains), but it is a real, measurable inconsistency window that the recommended composition simply does not have.
+
+None of this is a defect in `LiveSelectionController` — it does its documented job well for the self-owning-state case it targets. It's a mismatch with what a radio group needs. **Keep `SelectionController` in `RadioGroupController`.**
+
+##### On "`SimpleSelectionController`"
+
+There is no separate `SimpleSelectionController` class to resurrect. Early work on the cache-authoritative controller was branched and changesetted under that working name — its own changeset text describes "a `SimpleSelectionController` … for items that never change their own selected-ish state independently (a plain button, a tab, a radio)" versus "a separate, more complex controller for self-owning items," which is exactly the `SelectionController` / `LiveSelectionController` split that shipped. It was renamed to `SelectionController` before [PR #6487](https://github.com/adobe/spectrum-web-components/pull/6487) was opened; nothing was dropped. The vendored [`vendor/swc-controllers/selection-controller.js`](./vendor/swc-controllers/selection-controller.js) already used throughout this section *is* that controller — no action needed beyond continuing to use it.
 
 ---
 

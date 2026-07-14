@@ -6,7 +6,8 @@
         <title>RadioGroupController PoC — coordinated radio group</title>
         <link rel="stylesheet" href="./page.css" />
         <style>
-            .cols { display: grid; gap: 1.5rem; grid-template-columns: 1fr 1fr; }
+            .cols { display: grid; gap: 1.5rem; grid-template-columns: 1fr 1fr 1fr; }
+            @media (max-width: 1080px) { .cols { grid-template-columns: 1fr 1fr; } }
             @media (max-width: 720px) { .cols { grid-template-columns: 1fr; } }
 
             fieldset {
@@ -63,6 +64,14 @@
                 alone does not provide.
             </p>
 
+            <p class="note">
+                A third column, <code>&lt;my-radiogroup-live&gt;</code>, is an experiment:
+                the same composition with <code>SelectionController</code> swapped for
+                <a href="https://github.com/adobe/spectrum-web-components/tree/main/2nd-gen/packages/core/controllers/live-selection-controller"><code>LiveSelectionController</code></a>,
+                to test whether it can do this job too. See the README's
+                <code>RadioGroupController</code> section for the outcome and recommendation.
+            </p>
+
             <form id="demo-form" novalidate>
                 <div class="cols">
 
@@ -84,6 +93,26 @@
                             <my-radio value="express">Express</my-radio>
                             <my-radio value="overnight">Overnight</my-radio>
                         </my-radiogroup>
+                    </fieldset>
+
+                    <!-- ── Experiment — LiveSelectionController swap ──────── -->
+                    <fieldset>
+                        <legend>Experiment &#8212; <code>&lt;my-radiogroup-live&gt;</code></legend>
+
+                        <p class="group-label" id="plan-label-live">Subscription plan</p>
+                        <my-radiogroup-live name="plan_live" aria-labelledby="plan-label-live">
+                            <my-radio-live value="free">Free</my-radio-live>
+                            <my-radio-live value="pro" checked>Pro (default)</my-radio-live>
+                            <my-radio-live value="team">Team</my-radio-live>
+                            <my-radio-live value="enterprise" disabled>Enterprise (disabled)</my-radio-live>
+                        </my-radiogroup-live>
+
+                        <p class="group-label" id="ship-label-live" style="margin-top:1.25rem">Shipping speed</p>
+                        <my-radiogroup-live name="shipping_live" aria-labelledby="ship-label-live">
+                            <my-radio-live value="standard">Standard</my-radio-live>
+                            <my-radio-live value="express">Express</my-radio-live>
+                            <my-radio-live value="overnight">Overnight</my-radio-live>
+                        </my-radiogroup-live>
                     </fieldset>
 
                     <!-- ── Native radios for comparison ───────────────────── -->
@@ -123,6 +152,8 @@
         <script type="module">
             import './my-radio.js';
             import './my-radiogroup.js';
+            import './my-radio-live.js';
+            import './my-radiogroup-live.js';
 
             const form        = document.getElementById('demo-form');
             const noSubmitMsg = document.getElementById('no-submit-msg');
