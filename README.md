@@ -582,6 +582,16 @@ The host element must still declare `static formAssociated = true` and call `att
 - **`form`, `validity`, `validationMessage`, `willValidate`** — Pass-through getters.
 - **`checkValidity()` / `reportValidity()`** — Pass-through methods.
 
+**Open questions from review (Stephanie Eckles, Jul 10, 2026):**
+
+- `reportValidity()` only passes through to `internals.reportValidity()` — the controller never calls `internals.setValidity(...)`, so nothing actually puts the host into an invalid state. Without a `setValidity()` hook, `reportValidity()` has nothing to report and effectively always resolves valid.
+- `setValue(val)` calls `internals.setFormValue(val)` with a single argument. `setFormValue` also accepts a second `state` argument (`setFormValue(value, state)`) for when the submitted value differs from what should be restored on autofill/bfcache — that path is untested and not currently exposed.
+- Autocomplete handling has not been tested.
+
+**Decision (Aug 3, 2026):** the consumer (component author) owns validation logic, not the controller — the controller's job is to provide the hooks, not decide when a field is invalid. Add a `setValidity()` pass-through alongside `reportValidity()` so consumers have something to actually drive. This repo is responsible for the styling/error-text pattern and docs on how to wire validation through that hook, but the logic itself relies on the consumer. Keeping validation on the consumer side also scales better if this pattern moves to SSR later; the usual case is client-side validation backed by server-side validation, not one instead of the other.
+
+**TODO:** explore whether every field type actually needs to expose `setValidity()` / `reportValidity()`, or only a subset.
+
 ##### Disabled cascade (`<fieldset disabled>` / form disabling)
 
 A native `<fieldset disabled>` (or a disabled owning form) disables **every** descendant form control. For custom elements the browser delivers this through the [`formDisabledCallback(disabled)`](https://developer.mozilla.org/en-US/docs/Web/API/Web_components/Using_custom_elements#custom_element_reactions) lifecycle reaction — a standard, broadly-supported custom-elements API. It is **not** a Platform-Provided Behavior and there is nothing waiting on a spec; the browser invokes it today. A form-associated custom element that never implements the callback silently ignores an ancestor `<fieldset disabled>`.
