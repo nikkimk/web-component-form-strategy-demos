@@ -14,6 +14,7 @@ Working demos and reference code for building accessible form fields — textfie
 - [Labelling strategy](#labelling-strategy)
   - [Group naming vs field naming](#group-naming-vs-field-naming)
   - [1. Shadow DOM slots (default)](#1-shadow-dom-slots-default)
+    - [Open question: default vs named slots for label content](#open-question-default-vs-named-slots-for-label-content)
   - [2. Light DOM siblings via `labelledby` / `describedby` properties](#2-light-dom-siblings-via-labelledby--describedby-properties)
   - [Combining both sources for description](#combining-both-sources-for-description)
   - [The `LabellingController`](#the-labellingcontroller)
@@ -180,6 +181,14 @@ The spans start `hidden`. The `LabellingController` shows them only when slot co
     <span slot="description">We'll never share your email.</span>
 </my-textfield>
 ```
+
+#### Open question: default vs named slots for label content
+
+**Decision:** move forward for now with the named slot (`slot="label"`) as described above. Some existing atomic components — e.g. `<my-radio>` ([`my-radio.js`](./my-radio.js)) and the `<slot>Button</slot>` example in [`ButtonAssociationController`](#buttonassociationcontroller) — use an unnamed default slot for their label content instead, so the convention is not yet consistent across the repo.
+
+- **Open question:** what's the rule that determines whether a component's label is a named slot vs. a default slot? One hypothesis: smaller, atomic, non-field components (button, radio, checkbox, meter, …) are exceptions that take a default slot, while form fields and other more complex components take a named slot.
+- **Follow-up:** file a ticket to (1) settle the rule, (2) audit existing components against it, and (3) scope the migration work for any component found out of compliance.
+- **Scope:** the slot-strategy recommendation and its follow-up alignment tickets belong to the code-quality initiative and are tracked separately from this RFC — recommended to land while the affected components are still in Beta.
 
 ### 2. Light DOM siblings via `labelledby` / `describedby` properties
 
