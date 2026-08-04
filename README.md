@@ -148,6 +148,8 @@ Everything in this section — and the RFC as a whole — is about **field namin
 
 The practical rule: **don't reach for the field-naming tooling — `aria-labelledby` / `ariaLabelledByElements`, the [`LabellingController`](#the-labellingcontroller) — to name a group.** That tooling exists to solve cross-root IDREF resolution, which a group legend never triggers. If you want an encapsulated equivalent of `<fieldset>`, [`<my-fieldset>`](./my-fieldset.js) exposes a shadow-DOM `<slot name="legend">`; the projected legend still names the group structurally through the flattened tree — again, no IDREF wiring involved.
 
+**Decision (Aug 3, 2026):** default to native `<fieldset>`/`<legend>` for group naming — it's the most common case and needs no wiring. [`demo-radiogroup.html`](./demo-radiogroup.html) validates that this holds even when a `<fieldset>` wraps custom elements with their own shadow roots: the `<legend>` is still announced in relation to the radios rendered inside `<my-radio>`'s shadow DOM. That demo also has each `<my-radiogroup>` carrying its own `aria-labelledby`, pointing at a `<p>` naming the specific group ("Subscription plan", "Shipping speed") — worth calling out as a working combination, but it isn't the common case; the `<legend>` alone would be sufficient if a fieldset only ever contained one group. Keep the field-naming tooling in reserve for structures `<fieldset>` can't reach, like the grid-layout case above — since that combination is already proven to work here, any future use case a plain legend doesn't satisfy is covered.
+
 ### 1. Shadow DOM slots (default)
 
 Each component exposes two **named slots** that project label and description text into the shadow DOM:
