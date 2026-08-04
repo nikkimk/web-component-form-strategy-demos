@@ -875,6 +875,8 @@ The feedback raised two possible shapes for sibling discovery:
 
 **Decision: adopt the container model.** All three Spectrum controllers scope discovery to the host subtree via a host-supplied `getItems()` (`SelectionController.getScopedRawItems` filters to the host scope; the focusgroup and live controllers are likewise container-scoped). None provides name-based cross-tree discovery, so choosing these controllers *is* choosing the container shape — and it decides the component's public API: consumers write `<my-radiogroup name="…"><my-radio>…</my-radio></my-radiogroup>`, not free-standing named radios. Name-discovery is deferred as a separate, larger investigation; it is not blocked, just out of scope for the first demo.
 
+**Decision (Aug 3, 2026):** the container also owns spacing/alignment — `swc-radiogroup` will ship its own spacing and alignment styles rather than leaving radio layout entirely to the consumer.
+
 ##### Two seams to note
 
 - **Interaction model.** Use `FocusgroupNavigationController` (real roving `tabindex`, focus + selection coupled), **not** the combobox's `ariaActiveDescendantElement` wiring. Combobox decouples an active-descendant highlight from focus and commits on Enter/Space; radio couples focus and selection on every arrow press. Reusing the combobox pattern here is the wrong model.
