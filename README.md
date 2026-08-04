@@ -86,13 +86,13 @@ The host element carries no role. This is intentional — it lets the shadow DOM
 
 Keeping the role on an inner shadow DOM element has two key advantages:
 
-**CSS encapsulation.** The label span, help text span, input, and all focus/hover/error states can be styled with ordinary shadow-root CSS. Consumers never need to use `::part()` or CSS custom properties just to change a label's font size. Those styles live inside the component where they belong.
+**CSS encapsulation.** The label element, help text span, input, and all focus/hover/error states can be styled with ordinary shadow-root CSS. Consumers never need to use `::part()` or CSS custom properties just to change a label's font size. Those styles live inside the component where they belong.
 
-**Simpler ARIA wiring.** When the role element is inside the shadow root, `aria-labelledby` and `aria-describedby` can point at the shadow label and description spans by their same-root IDs. This is a straightforward, well-supported mechanism. If the role were on the host instead, you would need `ElementInternals` to set ARIA — and today there are browser, axe-core, and screen reader inconsistencies with that API.
+**Simpler ARIA wiring.** When the role element is inside the shadow root, `aria-labelledby` and `aria-describedby` can point at the shadow label and description elements by their same-root IDs. This is a straightforward, well-supported mechanism. If the role were on the host instead, you would need `ElementInternals` to set ARIA — and today there are browser, axe-core, and screen reader inconsistencies with that API.
 
 ```html
-<!-- textfield — native role, same-root label/description wiring -->
-<span id="label" class="field-label" hidden><slot name="label"></slot></span>
+<!-- textfield — native role, same-root label/description wiring; label is a real <label> since the input is a labelable element -->
+<label id="label" for="role" class="field-label" hidden><slot name="label"></slot></label>
 <input id="role" type="text" aria-labelledby="label" aria-describedby="description" />
 <span id="description" class="field-help" hidden><slot name="description"></slot></span>
 
@@ -154,15 +154,15 @@ Each component exposes two **named slots** that project label and description te
 
 | Slot | Purpose |
 |------|---------|
-| `slot="label"` | Text rendered inside the shadow label span |
+| `slot="label"` | Text rendered inside the shadow `<label>` element |
 | `slot="description"` | Text rendered inside the shadow description span |
 
 The shadow DOM structure:
 
 ```html
-<span id="label" class="field-label" hidden>
+<label id="label" for="role" class="field-label" hidden>
     <slot name="label"></slot>
-</span>
+</label>
 
 <input id="role" type="text" />
 
@@ -171,7 +171,9 @@ The shadow DOM structure:
 </span>
 ```
 
-The spans start `hidden`. The `LabellingController` shows them only when slot content is present, and wires the role element using same-root `aria-labelledby="label"` / `aria-describedby="description"` — which work reliably within a single shadow root.
+**Decision (Aug 3, 2026):** the label is a real `<label>` element, not a `<span>`. It lives in the same shadow root as the input, so a native `for`/`id` association works just as reliably as same-root `aria-labelledby` does — no cross-root wiring is needed. This also buys the native label click/tap-to-focus behavior for free. `<label for>` only associates with [labelable elements](https://html.spec.whatwg.org/multipage/forms.html#category-label) (`input`, `textarea`, `select`, `button`, and native `meter`/`progress`), so components whose role element is a `<div role="...">` instead of a native control — combobox, progressbar — keep the `<span id="label">` pattern and rely on `aria-labelledby` / `ariaLabelledByElements`.
+
+The label/description elements start `hidden`. The `LabellingController` shows them only when slot content is present, and wires the role element using same-root `aria-labelledby="label"` / `aria-describedby="description"` — which work reliably within a single shadow root regardless of the label element's tag name.
 
 **Consumer usage:**
 
@@ -305,8 +307,8 @@ When `describedby` is set **and** slotted description content is present, the co
 #### What it does
 
 - **Watches `slot[name="label"]` and `slot[name="description"]`** via `slotchange` and re-wires ARIA whenever content is added or removed.
-- **Shows or hides the shadow label/description spans** depending on whether their slot has content.
-- **Sets `ariaLabelledByElements`** on the inner role element, pointing at the shadow label span when slotted, or at resolved light DOM elements when not.
+- **Shows or hides the shadow label/description elements** depending on whether their slot has content.
+- **Sets `ariaLabelledByElements`** on the inner role element, pointing at the shadow label element when slotted, or at resolved light DOM elements when not.
 - **Sets `ariaDescribedByElements`** combining both shadow and light DOM sources when both are present.
 - **Falls back gracefully** when `ariaLabelledByElements` is not supported: same-root `aria-labelledby` attribute is used for slotted content; `aria-label` / `aria-description` text-mirroring is used for light DOM siblings.
 - **Calls `onUpdate()`** after every re-wire so the host component can refresh its debug panel or any other derived state.
@@ -1041,12 +1043,12 @@ Or wire the label from an external element:
 
 ### 1. Shadow DOM structure
 
-The controller finds elements by the IDs `#role`, `#label`, and `#description`. Use exactly these IDs in the shadow template:
+The controller finds elements by the IDs `#role`, `#label`, and `#description`. Use exactly these IDs in the shadow template. Make `#label` a real `<label for="role">` when the role element is a native, labelable control (`input`, `textarea`, `select`, `button`, `meter`, `progress`); fall back to `<span id="label">` when the role element is a `<div role="...">` (combobox, progressbar) — see [Decision](#1-shadow-dom-slots-default):
 
 ```html
-<span id="label" class="field-label" hidden>
+<label id="label" for="role" class="field-label" hidden>
     <slot name="label"></slot>
-</span>
+</label>
 
 <!-- role element — native input or div with explicit role -->
 <input id="role" type="text" class="textfield-input" />
@@ -1095,9 +1097,9 @@ class MyTextfield extends HTMLElement {
         this.shadowRoot.innerHTML = `
             <link rel="stylesheet" href="./styles.css" />
             <div class="field-host">
-                <span id="label" class="field-label" hidden>
+                <label id="label" for="role" class="field-label" hidden>
                     <slot name="label"></slot>
-                </span>
+                </label>
                 <input id="role" type="text" class="textfield-input" part="input" />
                 <span id="description" class="field-help" hidden>
                     <slot name="description"></slot>
