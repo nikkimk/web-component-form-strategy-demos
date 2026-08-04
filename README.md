@@ -1265,6 +1265,12 @@ The correct response is to exclude affected rules per story (not globally), trea
     - [plasticmind — Inside ElementInternals](https://plasticmind.github.io/elementinternals-a11y/) — interactive field manual for FACE patterns
     - Deque `elementInternals` label: `https://github.com/dequelabs/axe-core/issues?q=label%3AelementInternals`
 
+**Decision (Aug 3, 2026):**
+
+- File a note (or a ticket) alongside field testing documenting exactly what alterations were made to tests because of Deque false positives/negatives — not just that exclusions exist, but what was changed and why, so the reasoning survives past whoever wrote the exclusion.
+- Write an a11y guide before form fields release, and reference that guide from each field's docs page rather than duplicating this policy per component.
+- File a separate ticket as a reminder to check back in a few months and verify whether the test alterations are still needed once Deque ships fixes — a scheduled follow-up on top of the general "revisit quarterly" guidance above.
+
 ---
 
 ## Demos
