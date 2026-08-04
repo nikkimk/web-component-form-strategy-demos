@@ -1021,6 +1021,9 @@ Or wire the label from an external element:
 </my-combobox>
 ```
 
+**Open questions from review (Stephanie Eckles, Jul 10, 2026):** the examples above hand-author `role="option"` / `aria-selected` on a plain `<li>`. Does that mean options must always be fully authored in light DOM by the consumer, with no option subcomponent provided (the earlier prototype used a menu item for this and that was problematic in other ways)? For plain `<li>`/hand-set `role="option"`, will axe-core flag an "unhoused" `role="option"` that isn't a child of a light DOM `role="listbox"` (the actual listbox lives in shadow DOM)? And is there a way to apply the role/ARIA via the component instead of leaving it to the consumer?
+
+**Decision (Aug 3, 2026):** consumers can slot in `swc-option`, which owns setting its own `role="option"` (and the convenience of accepting an object, which is worth keeping) instead of the consumer hand-authoring `role`/`aria-selected` on a raw `<li>`. The listbox and trigger stay in the shadow DOM as designed above. Document that, for accessibility, we do not recommend slotting anything other than `swc-option` into the default options slot — if a valid, accessible use case comes up that `swc-option` doesn't support, that's a feature request against combobox/option (or, if it doesn't fit there, grounds for a new component) rather than a reason to hand-author the option markup.
 
 ---
 
