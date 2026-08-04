@@ -833,6 +833,10 @@ Sharing a `name` across radios does **not** produce native radio-group behavior.
 | **Form value + exclusion in `FormData`** | per-radio `FieldAssociationController` driven by the selection hooks | The crux — see below. |
 | **ARIA** (`role=radiogroup`/`radio`, `aria-checked`) | the components, via `selectItem`/`deselectItem` hooks | Controllers stay ARIA-agnostic by design. |
 
+**Open question from review:** would `RadioGroupController` consume the responsibilities of the controllers listed in the table above, or is it in addition to them?
+
+**Decision (Aug 3, 2026):** open a ticket to determine whether a dedicated `RadioGroupController` is actually needed, or whether a radio group can be built directly on top of the existing controllers in the table above — timeboxed to 0.5–1 sprint point. Can land as a PR-as-RFC.
+
 ##### The crux: wire selection through to `FormData`
 
 The selection controllers enforce exclusion at the *selection-state / ARIA* layer only. To close the correctness gap, the group must route every selection transition into each member's `FieldAssociationController`:
