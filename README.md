@@ -751,6 +751,8 @@ Built-in `command` values: `show-modal`, `close`, `toggle-popover`, `show-popove
 | **Implicit form submission** | Enter in a text field activates the default submit button before any JS event fires; there is no way to claim that role from script. |
 | **`:default` pseudo-class** | Set by the browser as part of form-control infrastructure; `ElementInternals` does not expose a way to claim it. |
 
+**Decision (Aug 3, 2026):** don't worry about `:default` support. Button hierarchy (primary/secondary, etc.) is expressed through consumer-chosen variants, not through position in the form, so there's no styling need that depends on which button the browser considers default.
+
 **Usage example:**
 
 ```js
