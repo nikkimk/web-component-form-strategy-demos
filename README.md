@@ -57,6 +57,7 @@ Working demos and reference code for building accessible form fields — textfie
   - [Known blind spots (false negatives)](#known-blind-spots-false-negatives)
   - [What to do until Deque resolves these](#what-to-do-until-deque-resolves-these)
 - [Demos](#demos)
+- [Follow-up actions](#follow-up-actions)
 - [Run locally](#run-locally)
 - [Further reading](#further-reading)
 - [References](#references)
@@ -1285,6 +1286,23 @@ The correct response is to exclude affected rules per story (not globally), trea
 | [`referenceTarget` labelling](./demo-reftarget.html) | Same four components wired with `shadowRoot.referenceTarget = 'role'` — no `LabellingController`, no JS wiring; requires a browser flag (instructions on page) |
 | [Form association](./demo-form.html) | `textfield-form`, `checkbox-form`, `combobox-form` — `FieldAssociationController` + `button-form` alongside native equivalents |
 | [Platform-Provided Behaviors shim](./demo-form-behaviors.html) | `button-behaviors` using `ButtonAssociationController` — dialog, popover, form commands, and custom `CommandEvent` with cancellation |
+
+---
+
+## Follow-up actions
+
+Decisions and open questions from review threads that need a ticket (or similar tracked follow-up) rather than being fully resolved in this doc. Each links back to the section with full context.
+
+- [ ] **Slot API consistency (default vs. named slots).** Settle the rule for when a component's label is a named slot vs. a default slot, audit existing components against it, and scope migration work for anything found out of compliance. Part of the code-quality initiative, tracked separately from this RFC — recommended while affected components are still in Beta. See [Open question: default vs named slots for label content](#open-question-default-vs-named-slots-for-label-content).
+- [ ] **`setValidity()` on `FieldAssociationController`.** Add the pass-through so `reportValidity()` has something to actually report; explore whether every field type needs to expose `setValidity()` / `reportValidity()`, or only a subset. See [`FieldAssociationController`](#fieldassociationcontroller).
+- [ ] **`setFormValue`'s `state` argument and `FormData` values.** Test, and expose if needed, the second `state` argument on `setValue()`; ensure `setValue()` can accept a `FormData` object for multi-value fields (e.g. a future multi-select combobox). See [`FieldAssociationController`](#fieldassociationcontroller).
+- [ ] **Autocomplete handling.** Not yet tested against any field component. See [`FieldAssociationController`](#fieldassociationcontroller).
+- [ ] **Whether `ButtonAssociationController` is needed at all.** Explore whether a native `<button>` in the shadow DOM already covers keyboard activation, focus, and role without the shim — Space did not activate the button in this repo's demos. See [`ButtonAssociationController`](#buttonassociationcontroller).
+- [ ] **Whether a dedicated `RadioGroupController` is needed.** Determine whether the responsibilities it composes are better consumed directly, without a wrapping controller — timeboxed to 0.5–1 sprint point; can land as a PR-as-RFC. See [`RadioGroupController`](#radiogroupcontroller).
+- [ ] **`swc-option` as the only supported combobox option.** No ticket needed today, but any accessible use case `swc-option` doesn't support should become a feature request against combobox/option (or grounds for a new component) rather than a reason to hand-author option markup. See [Combobox](#combobox).
+- [ ] **Deque / axe-core test alterations.** Document exactly what was changed in tests because of Deque false positives/negatives, and why — not just that an exclusion exists. See [axe-core policy and ElementInternals](#axe-core-policy-and-elementinternals).
+- [ ] **a11y guide before form fields release.** Write the guide and reference it from each field's docs page instead of duplicating axe-core policy per component. See [axe-core policy and ElementInternals](#axe-core-policy-and-elementinternals).
+- [ ] **Quarterly Deque re-check reminder.** File a scheduled ticket to verify in a few months whether the test alterations above are still needed once Deque ships fixes. See [axe-core policy and ElementInternals](#axe-core-policy-and-elementinternals).
 
 ---
 
