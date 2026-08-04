@@ -587,8 +587,11 @@ The host element must still declare `static formAssociated = true` and call `att
 - `reportValidity()` only passes through to `internals.reportValidity()` — the controller never calls `internals.setValidity(...)`, so nothing actually puts the host into an invalid state. Without a `setValidity()` hook, `reportValidity()` has nothing to report and effectively always resolves valid.
 - `setValue(val)` calls `internals.setFormValue(val)` with a single argument. `setFormValue` also accepts a second `state` argument (`setFormValue(value, state)`) for when the submitted value differs from what should be restored on autofill/bfcache — that path is untested and not currently exposed.
 - Autocomplete handling has not been tested.
+- If a multi-select combobox (or any other multi-value field) is planned, note that [`setFormValue`](https://developer.mozilla.org/en-US/docs/Web/API/ElementInternals/setFormValue) also accepts a `FormData` object as its `value` argument, letting a single form-associated element submit multiple entries under one or more names — `setValue(val)` today assumes a single scalar/`File` value and has not been tested with a `FormData` value.
 
 **Decision (Aug 3, 2026):** the consumer (component author) owns validation logic, not the controller — the controller's job is to provide the hooks, not decide when a field is invalid. Add a `setValidity()` pass-through alongside `reportValidity()` so consumers have something to actually drive. This repo is responsible for the styling/error-text pattern and docs on how to wire validation through that hook, but the logic itself relies on the consumer. Keeping validation on the consumer side also scales better if this pattern moves to SSR later; the usual case is client-side validation backed by server-side validation, not one instead of the other.
+
+**Decision (Aug 3, 2026):** ensure `setValue(val)` / `internals.setFormValue(val)` can accept a `FormData` object as `val`, if/when a multi-value field is needed.
 
 **TODO:** explore whether every field type actually needs to expose `setValidity()` / `reportValidity()`, or only a subset.
 
