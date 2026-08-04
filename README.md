@@ -736,6 +736,14 @@ formResetCallback() {
 
 Built-in `command` values: `show-modal`, `close`, `toggle-popover`, `show-popover`, `hide-popover`, `request-submit`, `reset`.
 
+**Open questions from review (Stephanie Eckles, Jul 10, 2026):**
+
+- Space did not activate the button in this repo's demos.
+- The demos put `role="button"` on the *host* via `ElementInternals` and render a `<span>` (not a native `<button>`) in the shadow DOM — so the controller's keyboard-activation shim is standing in for a native button rather than being layered on top of one. Is that the right shape, or would a native `<button>` inside the shadow DOM (with the host left role-less) make the controller unnecessary for keyboard activation and focusability?
+- `commandfor` / `command` are a nice demonstration, but could be a deferred feature — more controlled management of launching popovers/dialogs is coming separately.
+
+**TODO (Aug 3, 2026):** file a ticket to explore whether `ButtonAssociationController` is needed at all, or whether a native `<button>` in the shadow DOM already covers keyboard activation, focus, and role without the shim.
+
 **What it cannot polyfill** — two behaviors require platform cooperation:
 
 | Behavior | Why |
