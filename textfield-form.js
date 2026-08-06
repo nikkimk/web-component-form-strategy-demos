@@ -14,22 +14,22 @@ class TextfieldForm extends HTMLElement {
     constructor() { super(); this.attachShadow({ mode: 'open', delegatesFocus: true }); }
 
     static get observedAttributes() {
-        return ['labelledby', 'describedby', 'value', 'disabled', 'required'];
+        return ['accessible-labelledby', 'accessible-describedby', 'value', 'disabled', 'required'];
     }
 
     attributeChangedCallback(name, _, val) {
-        if (name === 'labelledby')  this.labelledby  = val ?? '';
-        if (name === 'describedby') this.describedby = val ?? '';
+        if (name === 'accessible-labelledby')  this.accessibleLabelledby  = val ?? '';
+        if (name === 'accessible-describedby') this.accessibleDescribedby = val ?? '';
         if (name === 'value')    { this.#fieldAssoc.defaultValue = val ?? ''; this.#syncValue(); }
         if (name === 'disabled') this.#syncDisabled();
         if (name === 'required') this.#syncRequired();
     }
 
     // ── Labelling ────────────────────────────────────────────────────────────
-    get labelledby()  { return this.#labelling.labelledby; }
-    get describedby() { return this.#labelling.describedby; }
-    set labelledby(val)  { this.#labelling.labelledby  = val; }
-    set describedby(val) { this.#labelling.describedby = val; }
+    get accessibleLabelledby()  { return this.#labelling.accessibleLabelledby; }
+    get accessibleDescribedby() { return this.#labelling.accessibleDescribedby; }
+    set accessibleLabelledby(val)  { this.#labelling.accessibleLabelledby  = val; }
+    set accessibleDescribedby(val) { this.#labelling.accessibleDescribedby = val; }
 
     // ── Form value ───────────────────────────────────────────────────────────
     get value() { return this.#inputEl?.value ?? ''; }

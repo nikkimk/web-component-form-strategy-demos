@@ -15,22 +15,22 @@ class CheckboxForm extends HTMLElement {
     constructor() { super(); this.attachShadow({ mode: 'open', delegatesFocus: true }); }
 
     static get observedAttributes() {
-        return ['labelledby', 'describedby', 'checked', 'value', 'disabled'];
+        return ['accessible-labelledby', 'accessible-describedby', 'checked', 'value', 'disabled'];
     }
 
     attributeChangedCallback(name, _, val) {
-        if (name === 'labelledby')  this.labelledby  = val ?? '';
-        if (name === 'describedby') this.describedby = val ?? '';
+        if (name === 'accessible-labelledby')  this.accessibleLabelledby  = val ?? '';
+        if (name === 'accessible-describedby') this.accessibleDescribedby = val ?? '';
         if (name === 'checked')  { this.#defaultChecked = val !== null; this.#syncChecked(); }
         if (name === 'disabled') this.#syncDisabled();
         // 'value' attribute change updates what gets submitted but not the default checked state
     }
 
     // ── Labelling ────────────────────────────────────────────────────────────
-    get labelledby()  { return this.#labelling.labelledby; }
-    get describedby() { return this.#labelling.describedby; }
-    set labelledby(val)  { this.#labelling.labelledby  = val; }
-    set describedby(val) { this.#labelling.describedby = val; }
+    get accessibleLabelledby()  { return this.#labelling.accessibleLabelledby; }
+    get accessibleDescribedby() { return this.#labelling.accessibleDescribedby; }
+    set accessibleLabelledby(val)  { this.#labelling.accessibleLabelledby  = val; }
+    set accessibleDescribedby(val) { this.#labelling.accessibleDescribedby = val; }
 
     // ── Checkbox state ───────────────────────────────────────────────────────
     get checked() { return this.#inputEl?.checked ?? false; }

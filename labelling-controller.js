@@ -10,8 +10,8 @@ export class LabellingController {
     #roleEl      = null;
     #labelEl     = null;
     #descEl      = null;
-    #labelledby  = '';
-    #describedby = '';
+    #accessibleLabelledby  = '';
+    #accessibleDescribedby = '';
     #onUpdate;
 
     constructor({ onUpdate } = {}) {
@@ -35,16 +35,16 @@ export class LabellingController {
         this.#wireAria();
     }
 
-    get labelledby()  { return this.#labelledby; }
-    get describedby() { return this.#describedby; }
+    get accessibleLabelledby()  { return this.#accessibleLabelledby; }
+    get accessibleDescribedby() { return this.#accessibleDescribedby; }
 
-    set labelledby(val) {
-        this.#labelledby = val ?? '';
+    set accessibleLabelledby(val) {
+        this.#accessibleLabelledby = val ?? '';
         this.#wireAria();
     }
 
-    set describedby(val) {
-        this.#describedby = val ?? '';
+    set accessibleDescribedby(val) {
+        this.#accessibleDescribedby = val ?? '';
         this.#wireAria();
     }
 
@@ -52,18 +52,18 @@ export class LabellingController {
     get debugInfo() {
         const hasLabel = this.#slotHasContent('label');
         const hasDesc  = this.#slotHasContent('description');
-        const labelEls = hasLabel ? [this.#labelEl] : resolveIds(this.#labelledby);
+        const labelEls = hasLabel ? [this.#labelEl] : resolveIds(this.#accessibleLabelledby);
         // Description combines shadow span + light siblings when both are present
         const descEls  = [
             ...(hasDesc ? [this.#descEl] : []),
-            ...resolveIds(this.#describedby),
+            ...resolveIds(this.#accessibleDescribedby),
         ];
         return {
-            mode:        hasLabel || hasDesc ? 'slotted' : 'light DOM siblings',
-            labelledby:  this.#labelledby  || '(not set)',
-            labelText:   labelEls.map(e => e.textContent.trim()).join(', '),
-            describedby: this.#describedby || '(not set)',
-            descText:    descEls.map(e => e.textContent.trim()).join(', '),
+            mode:                  hasLabel || hasDesc ? 'slotted' : 'light DOM siblings',
+            accessibleLabelledby:  this.#accessibleLabelledby  || '(not set)',
+            labelText:             labelEls.map(e => e.textContent.trim()).join(', '),
+            accessibleDescribedby: this.#accessibleDescribedby || '(not set)',
+            descText:              descEls.map(e => e.textContent.trim()).join(', '),
             api: SUPPORTS_ELEMENT_REFS
                 ? (hasLabel
                     ? 'ariaLabelledByElements → shadow span'
@@ -90,18 +90,18 @@ export class LabellingController {
         if (SUPPORTS_ELEMENT_REFS) {
             this.#roleEl.ariaLabelledByElements = hasLabel
                 ? [this.#labelEl]
-                : resolveIds(this.#labelledby);
+                : resolveIds(this.#accessibleLabelledby);
 
             // Always combine shadow desc span + any light DOM siblings
             this.#roleEl.ariaDescribedByElements = [
                 ...(hasDesc ? [this.#descEl] : []),
-                ...resolveIds(this.#describedby),
+                ...resolveIds(this.#accessibleDescribedby),
             ];
         } else {
             if (hasLabel) {
                 this.#roleEl.setAttribute('aria-labelledby', 'label');
             } else {
-                const text = resolveIds(this.#labelledby).map(e => e.textContent.trim()).join(' ');
+                const text = resolveIds(this.#accessibleLabelledby).map(e => e.textContent.trim()).join(' ');
                 text ? this.#roleEl.setAttribute('aria-label', text)
                      : this.#roleEl.removeAttribute('aria-label');
                 this.#roleEl.removeAttribute('aria-labelledby');
@@ -110,11 +110,11 @@ export class LabellingController {
                 // Same-root aria-describedby covers the shadow span.
                 // Append light sibling text via aria-description as best-effort fallback.
                 this.#roleEl.setAttribute('aria-describedby', 'description');
-                const sibText = resolveIds(this.#describedby).map(e => e.textContent.trim()).join(' ');
+                const sibText = resolveIds(this.#accessibleDescribedby).map(e => e.textContent.trim()).join(' ');
                 sibText ? this.#roleEl.setAttribute('aria-description', sibText)
                         : this.#roleEl.removeAttribute('aria-description');
             } else {
-                const text = resolveIds(this.#describedby).map(e => e.textContent.trim()).join(' ');
+                const text = resolveIds(this.#accessibleDescribedby).map(e => e.textContent.trim()).join(' ');
                 text ? this.#roleEl.setAttribute('aria-description', text)
                      : this.#roleEl.removeAttribute('aria-description');
                 this.#roleEl.removeAttribute('aria-describedby');
@@ -128,9 +128,9 @@ export class LabellingController {
 /** Shadow DOM snippet for the labelling rows of a debug panel. */
 export const LABELLING_DEBUG_HTML = `
     <dt>Mode</dt><dd id="db-mode"></dd>
-    <dt>labelledby prop</dt><dd id="db-labelledby"></dd>
+    <dt>accessible-labelledby prop</dt><dd id="db-accessible-labelledby"></dd>
     <dt>Label text</dt><dd id="db-label-text"></dd>
-    <dt>describedby prop</dt><dd id="db-describedby"></dd>
+    <dt>accessible-describedby prop</dt><dd id="db-accessible-describedby"></dd>
     <dt>Description text</dt><dd id="db-desc-text"></dd>
     <dt>Association API</dt><dd id="db-api"></dd>
 `;
@@ -138,10 +138,10 @@ export const LABELLING_DEBUG_HTML = `
 /** Write LabellingController.debugInfo into a component's shadow debug panel. */
 export function applyLabellingDebug(shadowRoot, info) {
     const set = (sel, val) => { const el = shadowRoot.querySelector(sel); if (el) el.textContent = val; };
-    set('#db-mode',        info.mode);
-    set('#db-labelledby',  info.labelledby);
-    set('#db-label-text',  info.labelText);
-    set('#db-describedby', info.describedby);
-    set('#db-desc-text',   info.descText);
-    set('#db-api',         info.api);
+    set('#db-mode',                    info.mode);
+    set('#db-accessible-labelledby',   info.accessibleLabelledby);
+    set('#db-label-text',              info.labelText);
+    set('#db-accessible-describedby',  info.accessibleDescribedby);
+    set('#db-desc-text',               info.descText);
+    set('#db-api',                     info.api);
 }

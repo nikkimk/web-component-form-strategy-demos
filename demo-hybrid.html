@@ -37,7 +37,7 @@
                 slot content is present the component uses <code>ariaLabelledByElements</code>
                 pointing at the shadow span. When slots are empty it falls back to
                 <code>ariaLabelledByElements</code> pointing at the light DOM sibling set via
-                the <code>labelledby</code> / <code>describedby</code> properties. Toggle the
+                the <code>accessible-labelledby</code> / <code>accessible-describedby</code> properties. Toggle the
                 button below to switch modes and watch the debug panels update.
             </p>
 
@@ -52,7 +52,7 @@
                     <h2 id="tf-heading">Textfield</h2>
                     <!-- sibling label/desc (hidden until sibling mode) -->
                     <label id="tf-sib-label" class="field-label-standalone" hidden>Email address</label>
-                    <textfield-hybrid id="tf" labelledby="tf-sib-label" describedby="tf-sib-desc">
+                    <textfield-hybrid id="tf" accessible-labelledby="tf-sib-label" accessible-describedby="tf-sib-desc">
                         <span slot="label">Email address</span>
                         <span slot="description">We'll never share your email.</span>
                     </textfield-hybrid>
@@ -62,7 +62,7 @@
                 <section class="demo-card" aria-labelledby="cb-heading">
                     <h2 id="cb-heading">Checkbox</h2>
                     <span id="cb-sib-label" class="field-label-standalone" hidden>Subscribe to newsletter</span>
-                    <checkbox-hybrid id="cb" labelledby="cb-sib-label" describedby="cb-sib-desc">
+                    <checkbox-hybrid id="cb" accessible-labelledby="cb-sib-label" accessible-describedby="cb-sib-desc">
                         <span slot="label">Subscribe to newsletter</span>
                         <span slot="description">You can unsubscribe at any time.</span>
                     </checkbox-hybrid>
@@ -72,7 +72,7 @@
                 <section class="demo-card" aria-labelledby="pb-heading">
                     <h2 id="pb-heading">Progress bar</h2>
                     <span id="pb-sib-label" class="field-label-standalone" hidden>Upload progress</span>
-                    <progressbar-hybrid id="pb" labelledby="pb-sib-label" describedby="pb-sib-desc">
+                    <progressbar-hybrid id="pb" accessible-labelledby="pb-sib-label" accessible-describedby="pb-sib-desc">
                         <span slot="label">Upload progress</span>
                         <span slot="description">Uploading your files to the server.</span>
                     </progressbar-hybrid>
@@ -82,7 +82,7 @@
                 <section class="demo-card" aria-labelledby="cmb-heading">
                     <h2 id="cmb-heading">Combobox</h2>
                     <span id="cmb-sib-label" class="field-label-standalone" hidden>Favorite fruit</span>
-                    <combobox-hybrid id="cmb" labelledby="cmb-sib-label" describedby="cmb-sib-desc">
+                    <combobox-hybrid id="cmb" accessible-labelledby="cmb-sib-label" accessible-describedby="cmb-sib-desc">
                         <span slot="label">Favorite fruit</span>
                         <li slot="options" role="option" aria-selected="false">Apple</li>
                         <li slot="options" role="option" aria-selected="false">Banana</li>

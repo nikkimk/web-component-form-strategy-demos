@@ -14,7 +14,7 @@
             <p class="lead">
                 The ARIA role lives on an inner shadow DOM element. The label and description are
                 plain light DOM siblings &#8212; no slots, no shadow markup for them. Each
-                component exposes <code>labelledby</code> and <code>describedby</code> properties
+                component exposes <code>accessible-labelledby</code> and <code>accessible-describedby</code> properties
                 (also available as attributes) that accept element ID references. Setting them
                 resolves the referenced elements in the document and updates
                 <code>Element.ariaLabelledByElements</code> and
@@ -28,8 +28,8 @@
                     <h2 id="tf-heading">Textfield</h2>
                     <label id="tf-label" class="field-label-standalone">Email address</label>
                     <textfield-light
-                        labelledby="tf-label"
-                        describedby="tf-desc"
+                        accessible-labelledby="tf-label"
+                        accessible-describedby="tf-desc"
                     ></textfield-light>
                     <p id="tf-desc" class="field-help-standalone">We'll never share your email.</p>
                 </section>
@@ -38,8 +38,8 @@
                     <h2 id="cb-heading">Checkbox</h2>
                     <span id="cb-label" class="field-label-standalone">Subscribe to newsletter</span>
                     <checkbox-light
-                        labelledby="cb-label"
-                        describedby="cb-desc"
+                        accessible-labelledby="cb-label"
+                        accessible-describedby="cb-desc"
                     ></checkbox-light>
                     <p id="cb-desc" class="field-help-standalone">You can unsubscribe at any time.</p>
                 </section>
@@ -48,8 +48,8 @@
                     <h2 id="pb-heading">Progress bar</h2>
                     <span id="pb-label" class="field-label-standalone">Upload progress</span>
                     <progressbar-light
-                        labelledby="pb-label"
-                        describedby="pb-desc"
+                        accessible-labelledby="pb-label"
+                        accessible-describedby="pb-desc"
                     ></progressbar-light>
                     <p id="pb-desc" class="field-help-standalone">Uploading your files to the server.</p>
                 </section>
@@ -58,8 +58,8 @@
                     <h2 id="cmb-heading">Combobox</h2>
                     <span id="cmb-label" class="field-label-standalone">Favorite fruit</span>
                     <combobox-light
-                        labelledby="cmb-label"
-                        describedby="cmb-desc"
+                        accessible-labelledby="cmb-label"
+                        accessible-describedby="cmb-desc"
                     >
                         <li role="option" aria-selected="false">Apple</li>
                         <li role="option" aria-selected="false">Banana</li>

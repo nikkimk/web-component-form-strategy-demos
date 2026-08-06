@@ -585,8 +585,8 @@
         <div style="font-family:'Fredoka One',cursive; font-size:20px; color:#005F7A; margin-bottom:8px;">💫 Method 2: Properties</div>
         <div class="light-dom-viz">
           &lt;my-textfield<br>
-          &nbsp;&nbsp;<strong>labelledby="col-header"</strong><br>
-          &nbsp;&nbsp;<strong>describedby="note"</strong><br>
+          &nbsp;&nbsp;<strong>accessible-labelledby="col-header"</strong><br>
+          &nbsp;&nbsp;<strong>accessible-describedby="note"</strong><br>
           &gt;&lt;/my-textfield&gt;
         </div>
         <p style="font-size:13px;">Pass IDs via properties and <code>ariaLabelledByElements</code> does the cross-root magic. Perfect for data grids reusing existing table headers, multi-section forms with shared headings, or inline-editing! 🎯</p>
@@ -594,7 +594,7 @@
       </div>
     </div>
     <div class="speech-bubble" style="margin-top:20px;">
-      🤩 The BEST part? <code>LabellingController</code> merges BOTH sources automatically! Mix slots AND property references — like a <code>describedby</code> for a live error alert alongside a slotted default description. Yes, really!
+      🤩 The BEST part? <code>LabellingController</code> merges BOTH sources automatically! Mix slots AND property references — like a <code>accessible-describedby</code> for a live error alert alongside a slotted default description. Yes, really!
     </div>
     <br>
   </div>
@@ -628,7 +628,7 @@
   </div>
 
   <div class="sticky blue">
-    📋 <strong>How to use them:</strong> Instantiate your controller in the class body, call <code>connect()</code> in <code>connectedCallback</code>, and proxy your <code>labelledby</code>/<code>describedby</code> properties to the controller. Done! 💅
+    📋 <strong>How to use them:</strong> Instantiate your controller in the class body, call <code>connect()</code> in <code>connectedCallback</code>, and proxy your <code>accessibleLabelledby</code>/<code>accessibleDescribedby</code> properties to the controller. Done! 💅
   </div>
 
   <div class="squiggle-divider" aria-hidden="true">~ 💙 ~ 💙 ~ 💙 ~</div>
@@ -702,7 +702,7 @@
       <li><span class="check-num purple">4</span><span><strong>Labels hidden by default</strong> — Keep your label/description spans <code>hidden</code>; the controller reveals them when slot content exists.</span></li>
       <li><span class="check-num green">5</span><span><strong>Exact slot names only</strong> — Use <code>"label"</code> and <code>"description"</code>. Not "Label", not "lbl". Exact match or it breaks!</span></li>
       <li><span class="check-num">6</span><span><strong>LabellingController in class body</strong> — Instantiate it there, call <code>connect()</code> in <code>connectedCallback</code>. Order matters!</span></li>
-      <li><span class="check-num blue">7</span><span><strong>Proxy your properties</strong> — Forward <code>labelledby</code> and <code>describedby</code> to the controller. Let it do the heavy lifting!</span></li>
+      <li><span class="check-num blue">7</span><span><strong>Proxy your properties</strong> — Forward <code>accessibleLabelledby</code> and <code>accessibleDescribedby</code> to the controller. Let it do the heavy lifting!</span></li>
       <li><span class="check-num yellow">8</span><span><strong>NO ID refs from shadow to light</strong> — Never use ID attributes to cross the boundary. Use <code>ariaLabelledByElements</code> instead. Pinky promise! 🤙</span></li>
       <li><span class="check-num purple">9</span><span><strong>ElementInternals wiring on the element class</strong> — Keep <code>static formAssociated = true</code> and <code>attachInternals()</code> on the class; controllers receive the internals object.</span></li>
       <li><span class="check-num green">10</span><span><strong>setValue(null) for disabled/unchecked fields</strong> — Call <code>fieldAssoc.setValue(null)</code> to exclude the field from <code>FormData</code> when disabled or unchecked. Don't forget!</span></li>
@@ -774,7 +774,7 @@
         <p style="font-size:13px;">Lets the shadow root declare an inner element as the canonical IDREF target. Once shipped unflagged:</p>
         <ul style="font-size:13px;padding-left:18px;line-height:2;">
           <li>Consumers use standard <code>aria-labelledby</code> on the host</li>
-          <li>No <code>labelledby</code>/<code>describedby</code> component properties needed</li>
+          <li>No <code>accessible-labelledby</code>/<code>accessible-describedby</code> component properties needed</li>
           <li>No cross-root element reference JS wiring</li>
         </ul>
         <p style="font-size:13px;margin-top:8px;">The dream! ✨ <code>LabellingController</code> still needed for slotted content.</p>
@@ -817,7 +817,7 @@
       <div style="font-family:'Fredoka One',cursive;font-size:20px;margin-bottom:6px;">💫 Property-Based <span class="badge cool">DATA GRIDS</span></div>
       <p style="font-size:13px;margin-bottom:6px;">Point to existing labels on the page — no duplicate text!</p>
       <div class="code-block">
-<span class="tag">&lt;my-textfield</span> <span class="attr">labelledby</span>=<span class="val">"col-header"</span> <span class="attr">describedby</span>=<span class="val">"note"</span><span class="tag">&gt;&lt;/my-textfield&gt;</span>
+<span class="tag">&lt;my-textfield</span> <span class="attr">accessible-labelledby</span>=<span class="val">"col-header"</span> <span class="attr">accessible-describedby</span>=<span class="val">"note"</span><span class="tag">&gt;&lt;/my-textfield&gt;</span>
       </div>
     </div>
 
@@ -825,7 +825,7 @@
       <div style="font-family:'Fredoka One',cursive;font-size:20px;margin-bottom:6px;">🔥 Hybrid Mode <span class="badge new">MOST FLEXIBLE</span></div>
       <p style="font-size:13px;margin-bottom:6px;">Mix slotted content with an external error reference. Both merge together!</p>
       <div class="code-block">
-<span class="tag">&lt;my-textfield</span> <span class="attr">describedby</span>=<span class="val">"error"</span><span class="tag">&gt;</span><br>
+<span class="tag">&lt;my-textfield</span> <span class="attr">accessible-describedby</span>=<span class="val">"error"</span><span class="tag">&gt;</span><br>
 &nbsp;&nbsp;<span class="tag">&lt;span</span> <span class="attr">slot</span>=<span class="val">"label"</span><span class="tag">&gt;</span>Email<span class="tag">&lt;/span&gt;</span><br>
 &nbsp;&nbsp;<span class="tag">&lt;span</span> <span class="attr">slot</span>=<span class="val">"description"</span><span class="tag">&gt;</span>Default help text.<span class="tag">&lt;/span&gt;</span><br>
 <span class="tag">&lt;/my-textfield&gt;</span><br>
@@ -853,7 +853,7 @@
       <div class="demo-card" style="background:#FFF0F9;">
         <div class="demo-num" style="color:#7B00FF;">02</div>
         <div class="demo-title">Light DOM References</div>
-        <p style="font-size:13px;">Using <code>labelledby</code>/<code>describedby</code> properties to wire up sibling elements as labels. Perfect for complex page layouts and data grids!</p>
+        <p style="font-size:13px;">Using <code>accessible-labelledby</code>/<code>accessible-describedby</code> properties to wire up sibling elements as labels. Perfect for complex page layouts and data grids!</p>
       </div>
       <div class="demo-card" style="background:#FFFACC;">
         <div class="demo-num" style="color:#7A3300;">03</div>

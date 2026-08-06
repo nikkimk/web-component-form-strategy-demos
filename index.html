@@ -68,7 +68,7 @@
                 <h2 id="light-label-heading">Light DOM label and description siblings</h2>
                 <p>
                     Label and description are plain light DOM siblings. Each component exposes
-                    <code>labelledby</code> / <code>describedby</code> properties that resolve
+                    <code>accessible-labelledby</code> / <code>accessible-describedby</code> properties that resolve
                     element IDs and update <code>ariaLabelledByElements</code> /
                     <code>ariaDescribedByElements</code> on the inner role element
                     (cross-root element reference API).
@@ -84,7 +84,7 @@
                     Shadow label and description slots take priority when filled.
                     When empty, the component falls back to
                     <code>ariaLabelledByElements</code> pointing at light DOM siblings
-                    via the <code>labelledby</code> / <code>describedby</code> properties.
+                    via the <code>accessible-labelledby</code> / <code>accessible-describedby</code> properties.
                     A toggle button switches between modes live.
                 </p>
                 <ul class="nav-list">

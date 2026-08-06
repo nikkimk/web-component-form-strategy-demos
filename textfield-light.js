@@ -5,32 +5,32 @@ function resolveIds(ids) {
         .map(id => document.getElementById(id)).filter(Boolean);
 }
 class TextfieldLight extends HTMLElement {
-    #inputEl     = null;
-    #labelledby  = '';
-    #describedby = '';
+    #inputEl               = null;
+    #accessibleLabelledby  = '';
+    #accessibleDescribedby = '';
 
     constructor() {
         super();
         this.attachShadow({ mode: 'open', delegatesFocus: true });
     }
 
-    static get observedAttributes() { return ['labelledby', 'describedby']; }
+    static get observedAttributes() { return ['accessible-labelledby', 'accessible-describedby']; }
 
     attributeChangedCallback(name, _, val) {
-        if (name === 'labelledby')  this.labelledby  = val ?? '';
-        if (name === 'describedby') this.describedby = val ?? '';
+        if (name === 'accessible-labelledby')  this.accessibleLabelledby  = val ?? '';
+        if (name === 'accessible-describedby') this.accessibleDescribedby = val ?? '';
     }
 
-    get labelledby()  { return this.#labelledby; }
-    get describedby() { return this.#describedby; }
+    get accessibleLabelledby()  { return this.#accessibleLabelledby; }
+    get accessibleDescribedby() { return this.#accessibleDescribedby; }
 
-    set labelledby(val) {
-        this.#labelledby = val ?? '';
+    set accessibleLabelledby(val) {
+        this.#accessibleLabelledby = val ?? '';
         this.#wireAria();
     }
 
-    set describedby(val) {
-        this.#describedby = val ?? '';
+    set accessibleDescribedby(val) {
+        this.#accessibleDescribedby = val ?? '';
         this.#wireAria();
     }
 
@@ -42,9 +42,9 @@ class TextfieldLight extends HTMLElement {
                 <div class="debug" part="debug">
                     <p class="debug-heading">Debug</p>
                     <dl class="debug-list">
-                        <dt>labelledby</dt><dd id="db-labelledby"></dd>
+                        <dt>accessible-labelledby</dt><dd id="db-accessible-labelledby"></dd>
                         <dt>Label text</dt><dd id="db-label-text"></dd>
-                        <dt>describedby</dt><dd id="db-describedby"></dd>
+                        <dt>accessible-describedby</dt><dd id="db-accessible-describedby"></dd>
                         <dt>Description text</dt><dd id="db-desc-text"></dd>
                         <dt>Association API</dt><dd id="db-api"></dd>
                     </dl>
@@ -57,8 +57,8 @@ class TextfieldLight extends HTMLElement {
 
     #wireAria() {
         if (!this.#inputEl) return;
-        const labelEls = resolveIds(this.#labelledby);
-        const descEls  = resolveIds(this.#describedby);
+        const labelEls = resolveIds(this.#accessibleLabelledby);
+        const descEls  = resolveIds(this.#accessibleDescribedby);
 
         if (SUPPORTS_ELEMENT_REFS) {
             this.#inputEl.ariaLabelledByElements  = labelEls;
@@ -76,10 +76,10 @@ class TextfieldLight extends HTMLElement {
 
     #updateDebug(labelEls, descEls) {
         const set = (sel, val) => { const el = this.shadowRoot.querySelector(sel); if (el) el.textContent = val; };
-        set('#db-labelledby',  this.#labelledby);
-        set('#db-label-text',  labelEls.map(e => e.textContent.trim()).join(', '));
-        set('#db-describedby', this.#describedby);
-        set('#db-desc-text',   descEls.map(e => e.textContent.trim()).join(', '));
+        set('#db-accessible-labelledby',  this.#accessibleLabelledby);
+        set('#db-label-text',              labelEls.map(e => e.textContent.trim()).join(', '));
+        set('#db-accessible-describedby', this.#accessibleDescribedby);
+        set('#db-desc-text',               descEls.map(e => e.textContent.trim()).join(', '));
         set('#db-api', SUPPORTS_ELEMENT_REFS
             ? 'ariaLabelledByElements / ariaDescribedByElements'
             : 'aria-label / aria-description (fallback)');

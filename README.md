@@ -15,7 +15,7 @@ Working demos and reference code for building accessible form fields — textfie
   - [Group naming vs field naming](#group-naming-vs-field-naming)
   - [1. Shadow DOM slots (default)](#1-shadow-dom-slots-default)
     - [Open question: default vs named slots for label content](#open-question-default-vs-named-slots-for-label-content)
-  - [2. Light DOM siblings via `labelledby` / `describedby` properties](#2-light-dom-siblings-via-labelledby--describedby-properties)
+  - [2. Light DOM siblings via `accessible-labelledby` / `accessible-describedby` properties](#2-light-dom-siblings-via-accessible-labelledby--accessible-describedby-properties)
   - [Combining both sources for description](#combining-both-sources-for-description)
   - [The `LabellingController`](#the-labellingcontroller)
     - [What it does](#what-it-does)
@@ -136,7 +136,7 @@ A standalone form field can be labeled with a slotted `<span slot="label">`. Tha
 | Scenario | Mechanism |
 |----------|-----------|
 | Label/help text supplied by the consumer as slotted children | `<slot name="label">` / `<slot name="description">` → same-root `aria-labelledby`/`aria-describedby` attribute on the inner role element |
-| Label/help text lives elsewhere in the light DOM (table headers, section headings, shared footnotes) | `labelledby` / `describedby` properties → `ariaLabelledByElements` / `ariaDescribedByElements` cross-root element refs on the inner role element |
+| Label/help text lives elsewhere in the light DOM (table headers, section headings, shared footnotes) | `accessibleLabelledby` / `accessibleDescribedby` properties (`accessible-labelledby` / `accessible-describedby` attributes) → `ariaLabelledByElements` / `ariaDescribedByElements` cross-root element refs on the inner role element |
 | Both present simultaneously | Both sources are merged; shadow description span comes first |
 
 Never use an `aria-labelledby` attribute to point at a light DOM `id` from inside a shadow root. ID references (IDREFs — where an attribute value is an element's `id`) do not cross shadow root boundaries; the browser will not find the target.
@@ -195,14 +195,14 @@ The label/description elements start `hidden`. The `LabellingController` shows t
 - **Follow-up:** file a ticket to (1) settle the rule, (2) audit existing components against it, and (3) scope the migration work for any component found out of compliance.
 - **Scope:** the slot-strategy recommendation and its follow-up alignment tickets belong to the code-quality initiative and are tracked separately from this RFC — recommended to land while the affected components are still in Beta.
 
-### 2. Light DOM siblings via `labelledby` / `describedby` properties
+### 2. Light DOM siblings via `accessible-labelledby` / `accessible-describedby` properties
 
 For cases where the label and description live as **plain siblings** on the page, each component exposes two JS properties (also reflected as HTML attributes):
 
-| Property / attribute | Accepts | Effect |
+| Property (attribute) | Accepts | Effect |
 |----------------------|---------|--------|
-| `labelledby` | Space-separated element IDs | Resolves those IDs in the document and sets `ariaLabelledByElements` on the inner role element |
-| `describedby` | Space-separated element IDs | Same, sets `ariaDescribedByElements` |
+| `accessibleLabelledby` (`accessible-labelledby`) | Space-separated element IDs | Resolves those IDs in the document and sets `ariaLabelledByElements` on the inner role element |
+| `accessibleDescribedby` (`accessible-describedby`) | Space-separated element IDs | Same, sets `ariaDescribedByElements` |
 
 These use the [element reference API](https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaLabelledByElements) (`ariaLabelledByElements` / `ariaDescribedByElements`), which works **cross-root** — a shadow element can reference a light DOM element as its label source.
 
@@ -221,13 +221,13 @@ These use the [element reference API](https://developer.mozilla.org/en-US/docs/W
             <th id="row-1" scope="row">Row 1</th>
             <td>
                 <my-textfield
-                    labelledby="name-col row-1"
+                    accessible-labelledby="name-col row-1"
                 ></my-textfield>
             </td>
             <td>
                 <my-textfield
-                    labelledby="email-col row-1"
-                    describedby="email-note"
+                    accessible-labelledby="email-col row-1"
+                    accessible-describedby="email-note"
                 ></my-textfield>
             </td>
         </tr>
@@ -236,7 +236,7 @@ These use the [element reference API](https://developer.mozilla.org/en-US/docs/W
 <p id="email-note">Used for order confirmations only.</p>
 ```
 
-The `labelledby="name-col row-1"` value mirrors how native table cells are announced — the field's accessible name is computed from both the column and row header text. No `<span slot="label">` is added to any cell; the table structure already carries the labelling.
+The `accessible-labelledby="name-col row-1"` value mirrors how native table cells are announced — the field's accessible name is computed from both the column and row header text. No `<span slot="label">` is added to any cell; the table structure already carries the labelling.
 
 **Multi-section form — labeled by section headings, shared footnote description:**
 
@@ -245,12 +245,12 @@ The `labelledby="name-col row-1"` value mirrors how native table cells are annou
     <h2 id="billing-heading">Billing address</h2>
 
     <p id="street-label">Street</p>
-    <my-textfield labelledby="billing-heading street-label"></my-textfield>
+    <my-textfield accessible-labelledby="billing-heading street-label"></my-textfield>
 
     <p id="zip-label">ZIP code</p>
     <my-textfield
-        labelledby="billing-heading zip-label"
-        describedby="zip-note"
+        accessible-labelledby="billing-heading zip-label"
+        accessible-describedby="zip-note"
     ></my-textfield>
 </section>
 
@@ -259,15 +259,15 @@ The `labelledby="name-col row-1"` value mirrors how native table cells are annou
 
     <p id="zip-label-2">ZIP code</p>
     <my-textfield
-        labelledby="shipping-heading zip-label-2"
-        describedby="zip-note"
+        accessible-labelledby="shipping-heading zip-label-2"
+        accessible-describedby="zip-note"
     ></my-textfield>
 </section>
 
 <p id="zip-note">5-digit US ZIP or 9-digit ZIP+4 (e.g. 94105-1804).</p>
 ```
 
-Both ZIP fields share the same `#zip-note` footnote via `describedby`. The `labelledby` value includes both the section heading and the field's own label, so a screen reader announces "Billing address ZIP code" and "Shipping address ZIP code" — identical field names are disambiguated by context. Note that the label text is in the light DOM here (not slotted) so there is only one reference path, not two.
+Both ZIP fields share the same `#zip-note` footnote via `accessible-describedby`. The `accessible-labelledby` value includes both the section heading and the field's own label, so a screen reader announces "Billing address ZIP code" and "Shipping address ZIP code" — identical field names are disambiguated by context. Note that the label text is in the light DOM here (not slotted) so there is only one reference path, not two.
 
 **Inline editing — no separate label element:**
 
@@ -278,7 +278,7 @@ Both ZIP fields share the same `#zip-note` footnote via `describedby`. The `labe
 <!-- Field replaces the heading text on activation -->
 <my-textfield
     id="name-field"
-    labelledby="product-name"
+    accessible-labelledby="product-name"
     hidden
 ></my-textfield>
 ```
@@ -287,16 +287,16 @@ Or set the properties directly in JavaScript when IDs are generated at runtime:
 
 ```js
 const field = document.querySelector('my-textfield');
-field.labelledby  = columnHeader.id;
-field.describedby = sharedNote.id;
+field.accessibleLabelledby  = columnHeader.id;
+field.accessibleDescribedby = sharedNote.id;
 ```
 
 ### Combining both sources for description
 
-When `describedby` is set **and** slotted description content is present, the controller includes **both** in `ariaDescribedByElements` — the shadow description span comes first, followed by the resolved light DOM elements. This allows a component to provide built-in contextual help while still accepting supplementary validation errors from the page:
+When `accessibleDescribedby` is set **and** slotted description content is present, the controller includes **both** in `ariaDescribedByElements` — the shadow description span comes first, followed by the resolved light DOM elements. This allows a component to provide built-in contextual help while still accepting supplementary validation errors from the page:
 
 ```html
-<my-textfield describedby="global-error">
+<my-textfield accessible-describedby="global-error">
     <span slot="label">Email address</span>
     <span slot="description">We'll never share your email.</span>
 </my-textfield>
@@ -336,10 +336,10 @@ When `describedby` is set **and** slotted description content is present, the co
 
 | Current mechanism | Why it exists | Once `referenceTarget` ships |
 |-------------------|---------------|------------------------------|
-| `labelledby` / `describedby` attributes and JS properties | Let consumers wire external label/description IDs cross-root by passing them into the component | Consumers write `aria-labelledby="my-textfield"` directly on the host; `referenceTarget` routes it to the inner role element — no component API needed |
+| `accessible-labelledby` / `accessible-describedby` attributes and JS properties | Let consumers wire external label/description IDs cross-root by passing them into the component | Consumers write `aria-labelledby="my-textfield"` directly on the host; `referenceTarget` routes it to the inner role element — no component API needed |
 | `ariaLabelledByElements` / `ariaDescribedByElements` wiring in `LabellingController` | Perform the cross-root element reference the browser cannot do with ID strings | Browser resolves the ID through `referenceTarget` natively |
 | `resolveIds()` utility and `SUPPORTS_ELEMENT_REFS` branch | Polyfill `ariaLabelledByElements` absence; resolve string IDs to elements | No longer called for the external-label path |
-| `attributeChangedCallback` handling for `labelledby` / `describedby` | Sync attribute → property → `ariaLabelledByElements` | Property and attribute can be removed from `observedAttributes` |
+| `attributeChangedCallback` handling for `accessible-labelledby` / `accessible-describedby` | Sync attribute → property → `ariaLabelledByElements` | Property and attribute can be removed from `observedAttributes` |
 
 For a simple textfield or checkbox, `referenceTarget` set on the shadow root to the inner `<input>` is sufficient: both `aria-labelledby` and `aria-describedby` from external consumers resolve to the `<input>`, which is already the correct labelling target.
 
@@ -347,7 +347,7 @@ Migration for a textfield would look like this:
 
 ```js
 // Before — consumer passes IDs through the component's custom property:
-// <my-textfield labelledby="col-header"></my-textfield>
+// <my-textfield accessible-labelledby="col-header"></my-textfield>
 
 // After — consumer uses a standard HTML attribute on the host:
 // <my-textfield aria-labelledby="col-header"></my-textfield>
@@ -357,7 +357,7 @@ connectedCallback() {
     this.shadowRoot.innerHTML = `...`; // shadow template with id="role" on the inner input
     this.shadowRoot.referenceTarget = 'role'; // set AFTER innerHTML — the property is wiped by innerHTML
     // The LabellingController's slotchange/show-hide logic stays for the slotted label path.
-    // Remove: labelledby/describedby properties, observedAttributes entries, ariaLabelledByElements wiring.
+    // Remove: accessibleLabelledby/accessibleDescribedby properties, observedAttributes entries, ariaLabelledByElements wiring.
     this.#labelling.connect(this.shadowRoot);
 }
 ```
@@ -376,7 +376,7 @@ connectedCallback() {
 
 | Relationship | Direction | `referenceTarget` helps? | Current approach | Remains after `referenceTarget` |
 |---|---|---|---|---|
-| Label → trigger | External → shadow | ✅ Yes | `labelledby` prop → `ariaLabelledByElements` | Delete property; set `referenceTarget = 'role'` |
+| Label → trigger | External → shadow | ✅ Yes | `accessibleLabelledby` prop → `ariaLabelledByElements` | Delete property; set `referenceTarget = 'role'` |
 | `aria-controls` (trigger → listbox) | Shadow → shadow | N/A — same root | Same-root attribute | Unchanged |
 | `aria-expanded` | State on trigger | N/A | Managed in JS | Unchanged |
 | `aria-activedescendant` (trigger → active option) | Shadow → light DOM | ❌ No | `ariaActiveDescendantElement` cross-root element ref (with ID fallback) | Still required — `referenceTarget` only affects inbound IDREF resolution, not outbound element relationships |
@@ -642,12 +642,12 @@ class MyTextfield extends HTMLElement {
     #inputEl    = null;
 
     static get observedAttributes() {
-        return ['labelledby', 'describedby', 'value', 'disabled', 'required'];
+        return ['accessible-labelledby', 'accessible-describedby', 'value', 'disabled', 'required'];
     }
 
     attributeChangedCallback(name, _, val) {
-        if (name === 'labelledby')  this.labelledby  = val ?? '';
-        if (name === 'describedby') this.describedby = val ?? '';
+        if (name === 'accessible-labelledby')  this.accessibleLabelledby  = val ?? '';
+        if (name === 'accessible-describedby') this.accessibleDescribedby = val ?? '';
         if (name === 'value')    { this.#fieldAssoc.defaultValue = val ?? ''; this.#syncValue(); }
         if (name === 'disabled') this.#syncDisabled();
         if (name === 'required') this.#syncRequired();
@@ -1020,7 +1020,7 @@ Or wire the label from an external element:
 
 ```html
 <span id="fruit-label">Favorite fruit</span>
-<my-combobox labelledby="fruit-label">
+<my-combobox accessible-labelledby="fruit-label">
     <li slot="options" role="option" aria-selected="false">Apple</li>
     <li slot="options" role="option" aria-selected="false">Banana</li>
     <li slot="options" role="option" aria-selected="false">Cherry</li>
@@ -1050,7 +1050,7 @@ Or wire the label from an external element:
 
 6. **Instantiate `LabellingController` in the class body**, not in `connectedCallback`. Call `controller.connect(this.shadowRoot)` from `connectedCallback` after `innerHTML` is set.
 
-7. **Delegate `labelledby` and `describedby` to the controller.** Getters and setters should proxy to `this.#labelling.labelledby` / `this.#labelling.describedby`. Reflect them as observed attributes so the properties work declaratively in HTML.
+7. **Delegate `accessibleLabelledby` and `accessibleDescribedby` to the controller.** Getters and setters should proxy to `this.#labelling.accessibleLabelledby` / `this.#labelling.accessibleDescribedby`. Reflect them as `accessible-labelledby` / `accessible-describedby` observed attributes so the properties work declaratively in HTML.
 
 8. **Do not use `aria-labelledby` / `aria-describedby` ID attributes to reference light DOM elements from a shadow element.** ID references do not cross shadow root boundaries. Use `ariaLabelledByElements` / `ariaDescribedByElements` instead — the `LabellingController` does this for you.
 
@@ -1062,11 +1062,11 @@ Or wire the label from an external element:
 
 12. **For form-associated buttons, use `ButtonAssociationController`.** It wires keyboard activation, ARIA role, focusability, and `commandfor`/`command` dispatch as a shim until `HTMLSubmitButtonBehavior` ships broadly. Keep the form submit/reset logic in a `click` listener on the host (`internals.form?.requestSubmit()` / `internals.form?.reset()`) — the controller does not own that path.
 
-13. **Prefer slotted labels for standalone components; use `labelledby`/`describedby` properties for contextual placement.** If a field will appear inside a data grid, a multi-section form, or anywhere the surrounding structure already provides a label (table headers, section headings, shared footnotes), wire it through the `labelledby`/`describedby` properties rather than requiring consumers to duplicate that text in a slot. Both sources can be active simultaneously — the controller merges them.
+13. **Prefer slotted labels for standalone components; use `accessibleLabelledby`/`accessibleDescribedby` properties for contextual placement.** If a field will appear inside a data grid, a multi-section form, or anywhere the surrounding structure already provides a label (table headers, section headings, shared footnotes), wire it through the `accessibleLabelledby`/`accessibleDescribedby` properties rather than requiring consumers to duplicate that text in a slot. Both sources can be active simultaneously — the controller merges them.
 
 14. **For combobox:** put `role="listbox"` in the shadow DOM and reference it with `aria-controls` by same-root ID attribute. For the active option — which lives in the light DOM — use `ariaActiveDescendantElement` (cross-root element ref). Fall back to assigning a stable `id` and using `aria-activedescendant` attribute if the property is unavailable.
 
-15. **Re-check `describedby` + slot interactions.** The controller automatically merges both when both are present. If your component has custom re-wiring logic, ensure it follows the same merge pattern rather than treating the two sources as mutually exclusive.
+15. **Re-check `accessibleDescribedby` + slot interactions.** The controller automatically merges both when both are present. If your component has custom re-wiring logic, ensure it follows the same merge pattern rather than treating the two sources as mutually exclusive.
 
 16. **Exclude known axe-core false positives at the story level** — not globally. Include a `// reason:` comment and upstream issue link. Remove exclusions as Deque ships fixes.
 
@@ -1117,16 +1117,16 @@ class MyTextfield extends HTMLElement {
         this.attachShadow({ mode: 'open', delegatesFocus: true });
     }
 
-    static get observedAttributes() { return ['labelledby', 'describedby']; }
+    static get observedAttributes() { return ['accessible-labelledby', 'accessible-describedby']; }
     attributeChangedCallback(name, _, val) {
-        if (name === 'labelledby')  this.labelledby  = val ?? '';
-        if (name === 'describedby') this.describedby = val ?? '';
+        if (name === 'accessible-labelledby')  this.accessibleLabelledby  = val ?? '';
+        if (name === 'accessible-describedby') this.accessibleDescribedby = val ?? '';
     }
 
-    get labelledby()  { return this.#labelling.labelledby; }
-    get describedby() { return this.#labelling.describedby; }
-    set labelledby(val)  { this.#labelling.labelledby  = val; }
-    set describedby(val) { this.#labelling.describedby = val; }
+    get accessibleLabelledby()  { return this.#labelling.accessibleLabelledby; }
+    get accessibleDescribedby() { return this.#labelling.accessibleDescribedby; }
+    set accessibleLabelledby(val)  { this.#labelling.accessibleLabelledby  = val; }
+    set accessibleDescribedby(val) { this.#labelling.accessibleDescribedby = val; }
 
     connectedCallback() {
         this.shadowRoot.innerHTML = `
@@ -1230,7 +1230,7 @@ The correct response is to exclude affected rules per story (not globally), trea
 
 | Scenario | Risk |
 |----------|------|
-| Label missing entirely | axe-core may **not** flag the inner `<input>` as unlabeled because it doesn't know to look for cross-root element refs; a misconfigured `labelledby` prop silently fails |
+| Label missing entirely | axe-core may **not** flag the inner `<input>` as unlabeled because it doesn't know to look for cross-root element refs; a misconfigured `accessible-labelledby` prop silently fails |
 | `ariaLabelledByElements` targeting a removed element | The element ref becomes stale; axe-core won't detect this but screen readers will announce nothing |
 
 ### What to do until Deque resolves these
@@ -1279,7 +1279,7 @@ The correct response is to exclude affected rules per story (not globally), trea
 | Demo | Description |
 |------|-------------|
 | [Shadow DOM label and description](./demo-shadow-role.html) | Named slots — same-root `aria-labelledby`/`aria-describedby` |
-| [Light DOM siblings](./demo-light-siblings.html) | `labelledby` / `describedby` properties — `ariaLabelledByElements` cross-root element refs |
+| [Light DOM siblings](./demo-light-siblings.html) | `accessible-labelledby` / `accessible-describedby` properties — `ariaLabelledByElements` cross-root element refs |
 | [Host role — shadow DOM label and help](./demo-shadow-label.html) | Role on the host via `ElementInternals`; label/help are shadow spans wrapping slots, wired with `internals.ariaLabelledByElements`. Covers textfield, checkbox, progress bar, combobox, and button |
 | [Host role — light DOM label and help](./demo-light-label.html) | Same host-role components labelled by page-level elements via `host.ariaLabelledByElements` |
 | [Hybrid with toggle](./demo-hybrid.html) | Both patterns in one component; toggle button switches live between slotted and sibling mode |
@@ -1330,7 +1330,7 @@ This is complementary to `referenceTarget`, which handles `aria-labelledby` cros
 | `aria-labelledby` from external element resolves to inner input | ✅ Closes | — |
 | `<label for>` click focuses inner input | ❌ Does not help | ✅ Would close |
 | `labels` property returns associated `<label>` elements | ❌ Not addressed | ✅ Would mirror `HTMLInputElement.labels` |
-| `LabellingController` and `labelledby`/`describedby` become unnecessary | Partially | More fully |
+| `LabellingController` and `accessible-labelledby`/`accessible-describedby` become unnecessary | Partially | More fully |
 
 ### [Inside ElementInternals — an interactive field manual](https://plasticmind.github.io/elementinternals-a11y/) (plasticmind)
 
