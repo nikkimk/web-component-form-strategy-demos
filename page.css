@@ -174,3 +174,57 @@ td {
         color: #f2f2f2;
     }
 }
+
+/* ── Grouped combobox options (light DOM) ───────────────────────────────
+   These style the slotted role="group" wrapper's own children. They live
+   here (not in styles.css) because they're nested below the top-level
+   slotted node, which ::slotted() in the shadow stylesheet can't reach —
+   only the light DOM page stylesheet can style them directly. */
+.combobox-group-label {
+    display: block;
+    padding: 0.4rem 0.75rem 0.15rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: #5570a0;
+}
+
+@media (prefers-color-scheme: dark) {
+    .combobox-group-label {
+        color: #7a9fd4;
+    }
+}
+
+.combobox-group-options {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.combobox-group-options [role='option'] {
+    display: block;
+    padding: 0.5rem 0.75rem 0.5rem 1.25rem;
+    cursor: pointer;
+}
+
+.combobox-group-options [role='option'][aria-selected='true'] {
+    background: #dbeafe;
+}
+
+.combobox-group-options [role='option'].is-active {
+    background: #dbeafe;
+    outline: 2px solid #2680eb;
+    outline-offset: -2px;
+}
+
+@media (prefers-color-scheme: dark) {
+    .combobox-group-options [role='option'][aria-selected='true'] {
+        background: #1d4ed8;
+    }
+
+    .combobox-group-options [role='option'].is-active {
+        background: #1e3a6e;
+        outline-color: #4d8fd9;
+    }
+}

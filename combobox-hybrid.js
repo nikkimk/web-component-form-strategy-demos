@@ -65,7 +65,15 @@ class ComboboxHybrid extends HTMLElement {
         const optionSlot = this.shadowRoot.querySelector('slot[name="options"]');
         optionSlot?.addEventListener('slotchange', () => {
             this.#options.forEach(o => o.removeEventListener('click', this.#onOptionClick));
-            this.#options = optionSlot.assignedElements().filter(el => el.getAttribute('role') === 'option');
+            // Top-level slotted children are either options themselves, or
+            // role="group" wrappers whose descendant options get flattened
+            // into the same navigable list (see combobox-hybrid-grouped in
+            // demo-hybrid.html).
+            this.#options = optionSlot.assignedElements().flatMap(el => {
+                if (el.getAttribute('role') === 'option') return [el];
+                if (el.getAttribute('role') === 'group') return [...el.querySelectorAll('[role="option"]')];
+                return [];
+            });
             this.#options.forEach(o => o.addEventListener('click', this.#onOptionClick));
             this.#updateDebug();
         });

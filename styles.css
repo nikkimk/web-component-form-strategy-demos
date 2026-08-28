@@ -82,6 +82,16 @@
     cursor: pointer;
 }
 
+/* role="group" wrappers are directly slotted (top-level), so ::slotted()
+   can reach them; their nested label/options are not — those are styled
+   from the light DOM page stylesheet instead (see .combobox-group-label /
+   .combobox-group-options in page.css). */
+.combobox-listbox ::slotted([role='group']) {
+    display: block;
+    margin: 0;
+    padding: 0;
+}
+
 .combobox-listbox ::slotted([role='option'][aria-selected='true']) {
     background: #dbeafe;
 }

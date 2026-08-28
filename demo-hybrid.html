@@ -94,6 +94,45 @@
                     <p id="cmb-sib-desc" class="field-help-standalone" hidden>Arrow keys navigate, Enter or Space selects.</p>
                 </section>
 
+                <section class="demo-card" aria-labelledby="cmbg-heading">
+                    <h2 id="cmbg-heading">Combobox (grouped options)</h2>
+                    <p>
+                        Same <code>&lt;combobox-hybrid&gt;</code>, but the <code>options</code>
+                        slot now mixes a flat option with two <code>role="group"</code>
+                        wrappers &#8212; each wrapper slots its own label and nested options,
+                        per the
+                        <a href="https://www.w3.org/WAI/ARIA/apg/patterns/listbox/examples/listbox-grouped/"
+                            >APG grouped listbox pattern</a
+                        >. Arrow keys still move through every option in document order,
+                        skipping group labels, and <code>ariaActiveDescendantElement</code>
+                        (see the Debug panel) always points at the active <em>option</em>,
+                        never at its group.
+                    </p>
+                    <span id="cmbg-sib-label" class="field-label-standalone" hidden>Favorite food</span>
+                    <combobox-hybrid id="cmbg" accessible-labelledby="cmbg-sib-label" accessible-describedby="cmbg-sib-desc">
+                        <span slot="label">Favorite food</span>
+                        <li slot="options" role="option" aria-selected="false">Surprise me</li>
+                        <li slot="options" role="group" aria-labelledby="cmbg-veg-label">
+                            <span role="presentation" id="cmbg-veg-label" class="combobox-group-label">Vegetables</span>
+                            <ul role="presentation" class="combobox-group-options">
+                                <li role="option" aria-selected="false">Broccoli</li>
+                                <li role="option" aria-selected="false">Carrot</li>
+                                <li role="option" aria-selected="false">Zucchini</li>
+                            </ul>
+                        </li>
+                        <li slot="options" role="group" aria-labelledby="cmbg-fruit-label">
+                            <span role="presentation" id="cmbg-fruit-label" class="combobox-group-label">Fruits</span>
+                            <ul role="presentation" class="combobox-group-options">
+                                <li role="option" aria-selected="false">Apple</li>
+                                <li role="option" aria-selected="false">Banana</li>
+                                <li role="option" aria-selected="false">Cherry</li>
+                            </ul>
+                        </li>
+                        <span slot="description">Arrow keys navigate every option across groups, Enter or Space selects.</span>
+                    </combobox-hybrid>
+                    <p id="cmbg-sib-desc" class="field-help-standalone" hidden>Arrow keys navigate every option across groups, Enter or Space selects.</p>
+                </section>
+
             </div>
         </main>
 
@@ -108,6 +147,7 @@
                 { id: 'cb',  slots: ['label', 'description'] },
                 { id: 'pb',  slots: ['label', 'description'] },
                 { id: 'cmb', slots: ['label', 'description'] },
+                { id: 'cmbg', slots: ['label', 'description'] },
             ];
 
             let slotted = true;
