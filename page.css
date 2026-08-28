@@ -208,6 +208,14 @@ td {
     cursor: pointer;
 }
 
+/* Re-assert display:none for filtered-out options — the display:block
+   above otherwise beats the browser's built-in [hidden] rule (author
+   styles always win over UA styles), so autocomplete filtering (which
+   sets .hidden on non-matching options) would have no visible effect. */
+.combobox-group-options [role='option'][hidden] {
+    display: none;
+}
+
 .combobox-group-options [role='option'][aria-selected='true'] {
     background: #dbeafe;
 }

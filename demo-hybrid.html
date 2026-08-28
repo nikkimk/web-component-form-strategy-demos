@@ -133,6 +133,46 @@
                     <p id="cmbg-sib-desc" class="field-help-standalone" hidden>Arrow keys navigate every option across groups, Enter or Space selects.</p>
                 </section>
 
+                <section class="demo-card" aria-labelledby="cmbge-heading">
+                    <h2 id="cmbge-heading">Combobox (grouped, editable autocomplete)</h2>
+                    <p>
+                        Same grouped options, but the role now lives on a real
+                        <code>&lt;input&gt;</code> per the
+                        <a href="https://www.w3.org/WAI/ARIA/apg/patterns/combobox/examples/combobox-autocomplete-list/"
+                            >APG editable combobox with list autocomplete pattern</a
+                        >. Typing filters options by prefix match; a group hides itself
+                        when none of its options match. Arrow Down/Up open the list and
+                        move <code>ariaActiveDescendantElement</code> (see Debug panel)
+                        through the currently-visible options only &#8212; filtered-out
+                        options and empty groups are skipped. Enter commits the
+                        highlighted option's text into the textbox; Escape closes the
+                        list, or clears the textbox if already closed.
+                    </p>
+                    <span id="cmbge-sib-label" class="field-label-standalone" hidden>Favorite food</span>
+                    <combobox-hybrid-editable id="cmbge" accessible-labelledby="cmbge-sib-label" accessible-describedby="cmbge-sib-desc">
+                        <span slot="label">Favorite food</span>
+                        <li slot="options" role="option">Surprise me</li>
+                        <li slot="options" role="group" aria-labelledby="cmbge-veg-label">
+                            <span role="presentation" id="cmbge-veg-label" class="combobox-group-label">Vegetables</span>
+                            <ul role="presentation" class="combobox-group-options">
+                                <li role="option">Broccoli</li>
+                                <li role="option">Carrot</li>
+                                <li role="option">Zucchini</li>
+                            </ul>
+                        </li>
+                        <li slot="options" role="group" aria-labelledby="cmbge-fruit-label">
+                            <span role="presentation" id="cmbge-fruit-label" class="combobox-group-label">Fruits</span>
+                            <ul role="presentation" class="combobox-group-options">
+                                <li role="option">Apple</li>
+                                <li role="option">Banana</li>
+                                <li role="option">Cherry</li>
+                            </ul>
+                        </li>
+                        <span slot="description">Type to filter by prefix, Arrow keys navigate matches, Enter commits, Escape closes or clears.</span>
+                    </combobox-hybrid-editable>
+                    <p id="cmbge-sib-desc" class="field-help-standalone" hidden>Type to filter by prefix, Arrow keys navigate matches, Enter commits, Escape closes or clears.</p>
+                </section>
+
             </div>
         </main>
 
@@ -141,6 +181,7 @@
             import './checkbox-hybrid.js';
             import './progressbar-hybrid.js';
             import './combobox-hybrid.js';
+            import './combobox-hybrid-editable.js';
 
             const COMPONENTS = [
                 { id: 'tf',  slots: ['label', 'description'] },
@@ -148,6 +189,7 @@
                 { id: 'pb',  slots: ['label', 'description'] },
                 { id: 'cmb', slots: ['label', 'description'] },
                 { id: 'cmbg', slots: ['label', 'description'] },
+                { id: 'cmbge', slots: ['label', 'description'] },
             ];
 
             let slotted = true;
